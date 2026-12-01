@@ -48,12 +48,13 @@ def register(
             the call is assigned to it directly.
 
     Examples:
-        >>> @varname.register
+        >>> from varname.helpers import register
+        >>> @register
         >>> class Foo: pass
         >>> foo = Foo()
         >>> # foo.__varname__ == 'foo'
         >>>
-        >>> @varname.register
+        >>> @register
         >>> def func():
         >>>   return __varname__
         >>> foo = func() # foo == 'foo'
@@ -269,8 +270,8 @@ def exec_code(
         >>> def func(): return varname()
         >>> exec('var = func()')  # VarnameRetrievingError:
         >>>                       #  Unable to retrieve the ast node.
-        >>> from varname.helpers import code_exec
-        >>> code_exec('var = func()')  # var == 'var'
+        >>> from varname.helpers import exec_code
+        >>> exec_code('var = func()')  # var == 'var'
 
     Args:
         code: The code to execute.
@@ -293,24 +294,24 @@ def exec_code(
         import tempfile
 
         with tempfile.NamedTemporaryFile(
-            mode="w", suffix=".py", delete=False
+            mode="w", suffix=".py", encoding="utf-8", delete=False
         ) as f:
             f.write(code)
             sourcefile = f.name
     else:
         sourcefile = str(sourcefile)
-        with open(sourcefile, "w") as f:
+        with open(sourcefile, "w", encoding="utf-8") as f:
             f.write(code)
 
-    if globals is None or locals is None:
-        ignore_list = IgnoreList.create(ignore)
-        frame_info = ignore_list.get_frame(frame)
-        if globals is None:
-            globals = frame_info.f_globals  # type: ignore
-        if locals is None:
-            locals = frame_info.f_locals  # type: ignore
-
     try:
+        if globals is None or locals is None:
+            ignore_list = IgnoreList.create(ignore)
+            frame_info = ignore_list.get_frame(frame)
+            if globals is None:
+                globals = frame_info.f_globals  # type: ignore
+            if locals is None:
+                locals = frame_info.f_locals  # type: ignore
+
         exec(compile(code, sourcefile, "exec"), globals, locals, **kwargs)
     finally:
         import os

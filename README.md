@@ -326,7 +326,7 @@ func4(y, x, c=z) # prints: ('x', 'z')
 
 # As of 0.9.0 (see: https://pwwang.github.io/python-varname/CHANGELOG/#v090)
 # Can also fetch the source of the argument for
-# __getattr__/__getitem__/__setattr/__setitem__/__add__/__lt__, etc.
+# __getattr__/__getitem__/__setattr__/__setitem__/__add__/__lt__, etc.
 class Foo:
     def __setattr__(self, name, value):
         print(argname("name", "value", func=self.__setattr__))

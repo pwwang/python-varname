@@ -108,3 +108,9 @@ def test_nameof_wrapper():
     x = y = 1
     name = wrap1(x, y)
     assert name == ("x", "y")
+
+
+def test_nameof_frame_out_of_range():
+    x = 1
+    with pytest.raises(VarnameRetrievingError):
+        nameof(x, frame=999)

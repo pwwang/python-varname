@@ -118,7 +118,6 @@ ArgSourceType: TypeAlias = Union[  # type: ignore
 ASSIGN_TYPES = (ast.Assign, ast.AnnAssign, ast.NamedExpr)
 AssignType: TypeAlias = Union[ASSIGN_TYPES]  # type: ignore
 
-PY311 = sys.version_info >= (3, 11)
 MODULE_IGNORE_ID_NAME = "__varname_ignore_id__"
 
 
@@ -202,6 +201,8 @@ def get_node_by_frame(
     raise_exc: bool = True,
 ) -> Optional[ast.AST]:
     """Get the node by frame, raise errors if possible"""
+    if frame is None:
+        return None
     exect = Source.executing(frame)  # type: ignore
 
     if exect.node:
@@ -250,45 +251,46 @@ def node_name(
     if isinstance(node, (ast.List, ast.Tuple)) and not subscript_slice:
         return tuple(node_name(elem) for elem in node.elts)
     if isinstance(node, ast.List):
-        return f"[{', '.join(node_name(elem) for elem in node.elts)}]"  # type: ignore
+        elems = ", ".join(
+            node_name(elem, True) for elem in node.elts  # type: ignore
+        )
+        return f"[{elems}]"
     if isinstance(node, ast.Tuple):
         if len(node.elts) == 1:
-            return f"({node_name(node.elts[0])},)"
-        return f"({', '.join(node_name(elem) for elem in node.elts)})"  # type: ignore
+            return f"({node_name(node.elts[0], True)},)"
+        elems = ", ".join(
+            node_name(elem, True) for elem in node.elts  # type: ignore
+        )
+        return f"({elems})"
     if isinstance(node, ast.Starred):
         return f"*{node_name(node.value)}"
     if isinstance(node, ast.Slice):
-        return (
-            f"{node_name(node.lower)}:{node_name(node.upper)}:{node_name(node.step)}"
-            if node.lower is not None
-            and node.upper is not None
-            and node.step is not None
-            else (
-                f"{node_name(node.lower)}:{node_name(node.upper)}"
-                if node.lower is not None and node.upper is not None
-                else (
-                    f"{node_name(node.lower)}:"
-                    if node.lower is not None
-                    else f":{node_name(node.upper)}" if node.upper is not None else ":"
-                )
-            )
-        )
+        lower = "" if node.lower is None else node_name(node.lower, subscript_slice)
+        upper = "" if node.upper is None else node_name(node.upper, subscript_slice)
+        if node.step is None:
+            return f"{lower}:{upper}"
+        return f"{lower}:{upper}:{node_name(node.step, subscript_slice)}"
     if isinstance(node, ast.BinOp):
         return (
-            f"{node_name(node.left)} {OP2SYMBOL[type(node.op)]} {node_name(node.right)}"
+            f"{node_name(node.left, subscript_slice)} "
+            f"{OP2SYMBOL[type(node.op)]} "
+            f"{node_name(node.right, subscript_slice)}"
         )
     if isinstance(node, ast.BoolOp):
         return f" {OP2SYMBOL[type(node.op)]} ".join(
-            str(node_name(value)) for value in node.values
+            str(node_name(value, subscript_slice)) for value in node.values
         )
     if isinstance(node, ast.Compare):
-        parts = [str(node_name(node.left))]
+        parts = [str(node_name(node.left, subscript_slice))]
         for op, comparator in zip(node.ops, node.comparators):
             parts.append(OP2SYMBOL[type(op)])
-            parts.append(str(node_name(comparator)))
+            parts.append(str(node_name(comparator, subscript_slice)))
         return " ".join(parts)
     if isinstance(node, ast.UnaryOp):
-        return f"{OP2SYMBOL[type(node.op)]}{node_name(node.operand)}"
+        return (
+            f"{OP2SYMBOL[type(node.op)]}"
+            f"{node_name(node.operand, subscript_slice)}"
+        )
 
     name = type(node).__name__
     if isinstance(node, ast.Subscript):
@@ -452,16 +454,6 @@ def argnode_source(
     if isinstance(node, ast.Constant):
         return repr(node.value)
 
-    if sys.version_info < (3, 9):  # pragma: no cover
-        if isinstance(node, ast.Index):
-            node = node.value
-        if isinstance(node, ast.Num):
-            return repr(node.n)
-        if isinstance(node, (ast.Bytes, ast.Str)):
-            return repr(node.s)
-        if isinstance(node, ast.NameConstant):
-            return repr(node.value)
-
     if vars_only:
         return (
             node.id
@@ -471,6 +463,19 @@ def argnode_source(
 
     # requires asttokens
     return source.asttokens().get_text(node)
+
+
+@lru_cache(maxsize=256)
+def _cached_func_signature(func: FunctionType) -> inspect.Signature:
+    """Cached version of inspect.signature for plain functions."""
+    return inspect.signature(func, follow_wrapped=False)
+
+
+def _cached_signature(func: Callable) -> inspect.Signature:
+    """Get signature of func, caching plain functions without custom __signature__."""
+    if type(func) is FunctionType and getattr(func, "__signature__", None) is None:
+        return _cached_func_signature(func)
+    return inspect.signature(func, follow_wrapped=False)
 
 
 def get_argument_sources(
@@ -490,7 +495,7 @@ def get_argument_sources(
     >>> # argument_sources = {'a': 'y', 'b', 'x', 'c': ast.Num(n=1)}
     """
     # <Signature (a, b, c, d=4)>
-    signature = inspect.signature(func, follow_wrapped=False)
+    signature = _cached_signature(func)
     # func(y, x, c=z)
     # ['y', 'x'], {'c': 'z'}
     arg_sources = [argnode_source(source, argnode, vars_only) for argnode in node.args]
@@ -551,6 +556,26 @@ def get_function_called_argname(frame: FrameType, node: ast.Call) -> Callable:
     return eval(code, frame.f_globals, frame.f_locals)
 
 
+def _make_call_node(
+    node: ast.AST,
+    value: ast.expr,
+    attr: str,
+    args: List[ast.expr],
+) -> ast.Call:
+    """Build an ast.Call node for reconstructed attribute/operator calls."""
+    return ast.Call(
+        func=ast.Attribute(
+            value=value,
+            attr=attr,
+            ctx=ast.Load(),
+            lineno=node.lineno,  # type: ignore
+            col_offset=node.col_offset,  # type: ignore
+        ),
+        args=args,
+        keywords=[],
+    )
+
+
 @singledispatch
 def reconstruct_func_node(node: ast.AST) -> ast.Call:
     """Reconstruct the ast.Call node from
@@ -578,48 +603,16 @@ def _(node: ast.Call) -> ast.Call:
 def _(node: Union[ast.Attribute, ast.Subscript]) -> ast.Call:
     """Reconstruct the function node for
     `x.__getitem__/__setitem__/__getattr__/__setattr__`"""
-    nodemeta = {
-        "lineno": node.lineno,
-        "col_offset": node.col_offset,
-    }
-    keynode = (
-        node.slice if isinstance(node, ast.Subscript) else ast.Constant(value=node.attr)
+    keynode: ast.expr = (
+        node.slice  # type: ignore
+        if isinstance(node, ast.Subscript)
+        else ast.Constant(value=node.attr)
     )
 
     # x[1], x.a
     if isinstance(node.ctx, ast.Load):
-        if PY311:
-            return ast.Call(
-                func=ast.Attribute(
-                    value=node.value,
-                    attr=(
-                        "__getitem__"
-                        if isinstance(node, ast.Subscript)
-                        else "__getattr__"
-                    ),
-                    ctx=ast.Load(),
-                    **nodemeta,
-                ),
-                args=[keynode],
-                keywords=[],
-            )
-        else:  # pragma: no cover
-            return ast.Call(
-                func=ast.Attribute(
-                    value=node.value,
-                    attr=(
-                        "__getitem__"
-                        if isinstance(node, ast.Subscript)
-                        else "__getattr__"
-                    ),
-                    ctx=ast.Load(),
-                    **nodemeta,
-                ),
-                args=[keynode],
-                keywords=[],
-                starargs=None,  # type: ignore
-                kwargs=None,  # type: ignore
-            )
+        attr = "__getitem__" if isinstance(node, ast.Subscript) else "__getattr__"
+        return _make_call_node(node, node.value, attr, [keynode])
 
     # x[a] = b, x.a = b
     if (
@@ -629,39 +622,15 @@ def _(node: Union[ast.Attribute, ast.Subscript]) -> ast.Call:
     ):
         raise ImproperUseError(
             rich_exc_message(
-                "Expect `x[a] = b` or `x.a = b` directly, got " f"{ast.dump(node)}.",
+                f"Expect `x[a] = b` or `x.a = b` directly, got {ast.dump(node)}.",
                 node,
             )
         )
 
-    if PY311:
-        return ast.Call(
-            func=ast.Attribute(
-                value=node.value,
-                attr=(
-                    "__setitem__" if isinstance(node, ast.Subscript) else "__setattr__"
-                ),
-                ctx=ast.Load(),
-                **nodemeta,
-            ),
-            args=[keynode, node.parent.value],  # type: ignore
-            keywords=[],
-        )
-    else:  # pragma: no cover
-        return ast.Call(
-            func=ast.Attribute(
-                value=node.value,
-                attr=(
-                    "__setitem__" if isinstance(node, ast.Subscript) else "__setattr__"
-                ),
-                ctx=ast.Load(),
-                **nodemeta,
-            ),
-            args=[keynode, node.parent.value],  # type: ignore
-            keywords=[],
-            starargs=None,  # type: ignore
-            kwargs=None,  # type: ignore
-        )
+    attr = "__setitem__" if isinstance(node, ast.Subscript) else "__setattr__"
+    return _make_call_node(
+        node, node.value, attr, [keynode, node.parent.value]  # type: ignore
+    )
 
 
 @reconstruct_func_node.register(ast.Compare)
@@ -670,80 +639,29 @@ def _(node: ast.Compare) -> ast.Call:
     # When the node is identified by executing, len(ops) is always 1.
     # Otherwise, the node cannot be identified.
     assert len(node.ops) == 1
-
-    nodemeta = {
-        "lineno": node.lineno,
-        "col_offset": node.col_offset,
-    }
-    if PY311:
-        return ast.Call(
-            func=ast.Attribute(
-                value=node.left,
-                attr=CMP2MAGIC[type(node.ops[0])],
-                ctx=ast.Load(),
-                **nodemeta,
-            ),
-            args=[node.comparators[0]],
-            keywords=[],
-        )
-    else:  # pragma: no cover
-        return ast.Call(  # type: ignore
-            func=ast.Attribute(
-                value=node.left,
-                attr=CMP2MAGIC[type(node.ops[0])],
-                ctx=ast.Load(),
-                **nodemeta,
-            ),
-            args=[node.comparators[0]],
-            keywords=[],
-            starargs=None,  # type: ignore
-            kwargs=None,  # type: ignore
-        )
+    return _make_call_node(
+        node, node.left, CMP2MAGIC[type(node.ops[0])], [node.comparators[0]]
+    )
 
 
 @reconstruct_func_node.register(ast.BinOp)
 def _(node: ast.BinOp) -> ast.Call:
     """Reconstruct the function node for `x + a`"""
-    nodemeta = {
-        "lineno": node.lineno,
-        "col_offset": node.col_offset,
-    }
-
-    if PY311:
-        return ast.Call(
-            func=ast.Attribute(
-                value=node.left,
-                attr=OP2MAGIC[type(node.op)],
-                ctx=ast.Load(),
-                **nodemeta,
-            ),
-            args=[node.right],
-            keywords=[],
-        )
-    else:  # pragma: no cover
-        return ast.Call(  # type: ignore
-            func=ast.Attribute(
-                value=node.left,
-                attr=OP2MAGIC[type(node.op)],
-                ctx=ast.Load(),
-                **nodemeta,
-            ),
-            args=[node.right],
-            keywords=[],
-            starargs=None,  # type: ignore
-            kwargs=None,  # type: ignore
-        )
+    return _make_call_node(
+        node, node.left, OP2MAGIC[type(node.op)], [node.right]
+    )
 
 
 def rich_exc_message(msg: str, node: ast.AST, context_lines: int = 4) -> str:
     """Attach the source code from the node to message to
     get a rich message for exceptions
 
-    If package 'rich' is not install or 'node.__frame__' doesn't exist, fall
-    to plain message (with basic information), otherwise show a better message
-    with full information
+    If `node.__frame__` doesn't exist or source code cannot be retrieved,
+    fall back to the plain message.
     """
-    frame = node.__frame__  # type: FrameType  # type: ignore
+    frame = getattr(node, "__frame__", None)  # type: Optional[FrameType]
+    if frame is None:
+        return f"{msg}\n"
     lineno = node.lineno - 1  # type: int  # type: ignore
     col_offset = node.col_offset  # type: int  # type: ignore
     filename = frame.f_code.co_filename  # type: str

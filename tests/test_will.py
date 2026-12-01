@@ -183,3 +183,12 @@ def test_frame_fail_will(no_getframe):
 
     assert func(False).a == 1
     assert func(False).will is None
+
+
+def test_will_frame_out_of_range():
+    def get_will(raise_exc):
+        return will(frame=999, raise_exc=raise_exc)
+
+    assert get_will(False) is None
+    with pytest.raises(VarnameRetrievingError):
+        get_will(True)

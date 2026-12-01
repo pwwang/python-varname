@@ -161,3 +161,8 @@ def test_exec_code(tmp_path):
 
     exec_code(code, globals(), locs, sourcefile=tmp_path / "test.py")
     assert locs["f1"] == "f1"
+
+    target = tmp_path / "cleaned.py"
+    with pytest.raises(ValueError):
+        exec_code("x = 1", sourcefile=target, ignore=12345)
+    assert not target.exists()
