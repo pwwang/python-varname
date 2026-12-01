@@ -2,9 +2,12 @@
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[tool.hatch.version]
+path = "varname/__init__.py"
+
 [project]
 name = "varname"
-version = "1.0.0"
+dynamic = ["version"]
 description = "Dark magics about variable names in python."
 authors = [
     {name = "pwwang", email = "pwwang@pwwang.com"},

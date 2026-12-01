@@ -1,5 +1,42 @@
 # Change Log
 
+## 1.1.0
+
+- BREAKING CHANGE: a frame index past the end of the call stack now raises
+  `VarnameRetrievingError` instead of leaking an `AttributeError` from
+  `executing`, does this for a negative index too, and returns `None` rather
+  than raising when `raise_exc=False`
+- fix: `argname()` no longer expands an argument that follows a `*args`
+  argument, so `argname("*args", "multi")` returns the name of the value
+  instead of the characters of the value
+- fix: `node_name()` keeps the step of a step-only slice, so `c[::2] = f()` is
+  named `c[::2]` rather than `c[:]`, and `c[1::2]` is named `c[1::2]` rather
+  than `c[1:]`
+- fix: nested subscripts such as `c[[[1]]]` and `c[[1], [2]]` are named
+  instead of raising `TypeError`
+- fix: `get_node_by_frame(None)` returns `None` instead of raising
+  `AttributeError`
+- fix: `exec_code()` removes its temporary file when the call fails
+- fix: `make_readme.py` no longer leaves two `codeblock_*` temporary files
+  behind on each run
+- docs: correct `will()`'s `Raises` section, which named the wrong trigger for
+  `ImproperUseError`; the condition is whether the call site is followed by an
+  attribute, not whether the caller is a method of a class instance
+- docs: fix `__setattr` to `__setattr__` in the README
+- docs: re-execute the playground notebook and print the source of the modules
+  it demonstrates
+- perf: 6x faster on a workload that calls `varname`, `nameof`, `argname` and
+  `will` 3000 times each (2.20s to 0.36s). Walk outer frames lazily over
+  `f_back` instead of building a full `inspect.getouterframes()` list, memoise
+  `path.realpath` for frame filenames and preset ignore paths, memoise
+  `inspect.signature` for plain functions, and precompile the `argname` regexes
+- chore: read the version from `varname/__init__.py` alone (`dynamic =
+  ["version"]` with `tool.hatch.version`), so `pyproject.toml` and `uv.lock` no
+  longer have to be edited on each release
+- chore: remove branches that can no longer be reached (the `sys.version_info <
+  (3, 8)` and `< (3, 9)` shims, and the `PY311` guard in
+  `reconstruct_func_node`), which `pragma: no cover` had hidden from coverage
+
 ## 1.0.0
 
 - chore: migrate poetry to uv for dep management
