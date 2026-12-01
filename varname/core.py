@@ -24,6 +24,9 @@ from .utils import (
 )
 from .ignore import IgnoreList, IgnoreType
 
+_ARG_SUBSCRIPT_RE = re.compile(r"^([\w_]+)\[(.+)\]$")
+_ARG_STAR_RE = re.compile(r"^\*([\w_]+)$")
+
 
 def varname(
     frame: int = 1,
@@ -182,8 +185,8 @@ def will(frame: int = 1, raise_exc: bool = True) -> Optional[str]:
 
     Args:
         frame: At which frame this function is called.
-        raise_exc: Raise exception we failed to detect the ast node
-            This will NOT supress the `ImproperUseError`
+        raise_exc: Whether to raise an exception if failed to detect the
+            ast node or if the call is not followed by an attribute access.
 
     Returns:
         The attribute name right after the function call.
@@ -193,9 +196,10 @@ def will(frame: int = 1, raise_exc: bool = True) -> Optional[str]:
         VarnameRetrievingError: When `raise_exc` is `True` and we failed to
             detect the attribute name (including not having one)
 
-        ImproperUseError: When (the wraper of) this function is not called
-            inside a method/property of a class instance.
-            Note that this exception will not be suppressed by `raise_exc=False`
+        ImproperUseError: When `raise_exc` is `True` and the call is not
+            followed by an attribute access, for example `x = will()` instead
+            of `x = something().attr`. The caller does not have to be a method
+            of a class instance; a plain function works.
     """
     node = get_node(frame + 1, raise_exc=raise_exc)
     if not node:
@@ -290,7 +294,7 @@ def nameof(
 
     Raises:
         VarnameRetrievingError: When the callee's node cannot be retrieved or
-            trying to retrieve the full name of non attribute series calls.
+            invalid arguments are passed when source code is unavailable.
     """
     # Frame is anyway used in get_node
     frameobj = IgnoreList.create(
@@ -304,7 +308,7 @@ def nameof(
         # It can be due to running code from python/shell, exec/eval or
         # other environments where sourcecode cannot be reached
         # make sure we keep it simple (only single variable passed and no
-        # full passed) to use bytecode_nameof
+        # keyword arguments passed) to use bytecode_nameof
         #
         # We don't have to check keyword arguments here, as the instruction
         # will then be CALL_FUNCTION_KW.
@@ -328,7 +332,7 @@ def nameof(
             )
         raise VarnameRetrievingError(
             "Source code unavailable, nameof can only retrieve the name of "
-            "a single variable, and argument `full` should not be specified."
+            "a single variable without keyword arguments."
         )
 
     out = argname(
@@ -479,22 +483,23 @@ def argname(
         ) from err
 
     out: List[ArgSourceType] = []
-    farg_star = False
+    has_star = False
     for farg in (arg, *more_args):
-
+        is_star = False
         farg_name = farg
-        farg_subscript = None  # type: Optional[str]
-        match = re.match(r"^([\w_]+)\[(.+)\]$", farg)
+        farg_subscript = None  # type: Optional[Union[int, str]]
+        match = _ARG_SUBSCRIPT_RE.match(farg)
         if match:
             farg_name = match.group(1)
             farg_subscript = match.group(2)
             if farg_subscript.isdigit():  # type: ignore
                 farg_subscript = int(farg_subscript)  # type: ignore
         else:
-            match = re.match(r"^\*([\w_]+)$", farg)
+            match = _ARG_STAR_RE.match(farg)
             if match:
                 farg_name = match.group(1)
-                farg_star = True
+                is_star = True
+                has_star = True
 
         if farg_name not in argument_sources:
             raise ImproperUseError(
@@ -509,7 +514,9 @@ def argname(
                 "or an attribute."
             )
 
-        if isinstance(farg_subscript, int) and not isinstance(source, tuple):
+        if (isinstance(farg_subscript, int) or is_star) and not isinstance(
+            source, tuple
+        ):
             raise ImproperUseError(
                 f"`{farg_name}` is not a positional argument."
             )
@@ -521,13 +528,13 @@ def argname(
 
         if farg_subscript is not None:
             out.append(source[farg_subscript])  # type: ignore
-        elif farg_star:
+        elif is_star:
             out.extend(source)
         else:
             out.append(source)
 
     return (
         out[0]
-        if not more_args and not farg_star
+        if not more_args and not has_star
         else tuple(out)  # type: ignore
     )

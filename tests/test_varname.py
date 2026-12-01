@@ -242,8 +242,20 @@ def test_subscript():
     assert y[1] == "y[1]"
     c[1:4:2] = func()
     assert c.value == "c[1:4:2]"
+    c[::2] = func()
+    assert c.value == "c[::2]"
+    c[1::2] = func()
+    assert c.value == "c[1::2]"
+    c[:4:2] = func()
+    assert c.value == "c[:4:2]"
     c[1:4:2, 1:4:2] = func()
     assert c.value == "c[(1:4:2, 1:4:2)]"
+    c[[[1]]] = func()
+    assert c.value == "c[[[1]]]"
+    c[[1], [2]] = func()
+    assert c.value == "c[([1], [2])]"
+    c[((1,),)] = func()
+    assert c.value == "c[((1,),)]"
     c[1:] = func()
     assert c.value == "c[1:]"
     c[:4] = func()
@@ -272,6 +284,8 @@ def test_subscript():
     assert c.value == "c[b < 1 or b > 0]"
     c[0 < b < 2] = func()
     assert c.value == "c[0 < b < 2]"
+    c[b == (1, 2)] = func()
+    assert c.value == "c[b == (1, 2)]"
 
 
 def test_unusual():
@@ -318,6 +332,16 @@ def test_frame_fail(no_getframe):
 
     b = func(False)
     assert b is None
+
+    def func_oob(frame, raise_exc):
+        return varname(frame=frame, raise_exc=raise_exc)
+
+    assert func_oob(999, False) is None
+    with pytest.raises(VarnameRetrievingError):
+        func_oob(999, True)
+    assert func_oob(-1, False) is None
+    with pytest.raises(VarnameRetrievingError):
+        func_oob(-1, True)
 
 
 def test_ignore_module_filename():
@@ -694,6 +718,16 @@ def test_internal_debug(capsys, enable_debug):
     assert "Gotcha! [In 'test_internal_debug'" in msgs[8]
 
 
+def test_internal_debug_default_ignore(capsys, enable_debug):
+    def simple():
+        return varname()
+
+    s = simple()
+    assert s == "s"
+    simple_msgs = capsys.readouterr().err.splitlines()
+    assert ">>> IgnoreList initiated <<<" in simple_msgs[0]
+
+
 def test_star_var():
     def func():
         v = varname(multi_vars=True)
@@ -703,3 +737,19 @@ def test_star_var():
     assert a == 1
     assert b == [2, 3]
     assert c == ("a", "*b", "c")
+
+
+def test_utils_none_guards():
+    import ast
+    from varname.utils import get_node_by_frame, rich_exc_message
+    from varname.ignore import _LazyFrameList
+
+    assert get_node_by_frame(None) is None
+    assert rich_exc_message("plain", ast.Pass()) == "plain\n"
+    lazy = _LazyFrameList(None)
+    assert lazy.has_index(0) is False
+    assert lazy.has_index(-1) is False
+    with pytest.raises(IndexError):
+        _ = lazy[-1]
+    with pytest.raises(IndexError):
+        _ = lazy[0]

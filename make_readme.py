@@ -37,6 +37,7 @@ Supported variables in comments:
 
 Note that all these comments can only be used at top-level statement.
 """
+import os
 import re
 import sys
 import tempfile
@@ -87,16 +88,20 @@ class CodeBlock:
         self.index = index
         self.piece = 0
         self.stdout = ""
+        self._tempfiles = []
 
     def compile_exec(self, code):
         """Compile and execute the code"""
-        sourcefile = path.join(
-            tempfile._get_default_tempdir(),
-            f"codeblock_{self.index}_{self.piece}-"
-            f"{next(tempfile._get_candidate_names())}",
-        )
-        with open(sourcefile, "w") as fsrc:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            prefix=f"codeblock_{self.index}_{self.piece}-",
+            suffix=".py",
+            encoding="utf-8",
+            delete=False,
+        ) as fsrc:
             fsrc.write(code)
+            sourcefile = fsrc.name
+        self._tempfiles.append(sourcefile)
         code = compile(code, sourcefile, mode="exec")
         sio = StringIO()
         with redirect_stdout(sio):
@@ -242,26 +247,36 @@ def compile_readme(rawfile):
 
     codeblock = None
 
-    with open(rawfile) as fraw:
-        for line in fraw:
-            if codeblock and codeblock.alive:
-                if codeblock.close(line):
-                    printn(codeblock.produce())
-                    printn(line)
+    try:
+        with open(rawfile, encoding="utf-8") as fraw:
+            for line in fraw:
+                if codeblock and codeblock.alive:
+                    if codeblock.close(line):
+                        printn(codeblock.produce())
+                        printn(line)
+                        for tmpfile in codeblock._tempfiles:
+                            if path.exists(tmpfile):
+                                os.remove(tmpfile)
+                        codeblock._tempfiles.clear()
+                    else:
+                        codeblock.feed(line)
                 else:
-                    codeblock.feed(line)
-            else:
-                printn(line)
-                envs = codeblock.envs if codeblock else None
-                index = codeblock.index + 1 if codeblock else 0
-                maybe_codeblock = CodeBlock.try_open(line, envs, index)
-                if maybe_codeblock:
-                    codeblock = maybe_codeblock
+                    printn(line)
+                    envs = codeblock.envs if codeblock else None
+                    index = codeblock.index + 1 if codeblock else 0
+                    maybe_codeblock = CodeBlock.try_open(line, envs, index)
+                    if maybe_codeblock:
+                        codeblock = maybe_codeblock
+    finally:
+        if codeblock:
+            for tmpfile in codeblock._tempfiles:
+                if path.exists(tmpfile):
+                    os.remove(tmpfile)
 
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        print("Usage: make-readme.py README.raw.md > README.md")
+        print("Usage: make_readme.py README.raw.md > README.md")
         sys.exit(1)
 
     compile_readme(sys.argv[1])

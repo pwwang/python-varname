@@ -255,6 +255,29 @@ def test_argname_varpos_arg():
     names = func(x)
     assert names == ({}, "x")
 
+    def func_star_first(*args, multi=1):
+        return argname("*args", "multi")
+
+    first = second = third = 1
+    names = func_star_first(first, second, multi=third)
+    assert names == ("first", "second", "third")
+
+    def func_star_only(*args):
+        return argname("*args")
+
+    names = func_star_only(first)
+    assert names == ("first",)
+    names = func_star_only()
+    assert names == ()
+
+    def func_bad_star(a):
+        return argname("*a")
+
+    with pytest.raises(
+        ImproperUseError, match="`a` is not a positional argument"
+    ):
+        func_bad_star(first)
+
 
 def test_argname_nosuch_varpos_arg():
     def func(a, *args):
@@ -395,7 +418,7 @@ def test_argname_attribute_item():
     out = a.x
     assert out == "'x'"
 
-    a.__getattr__("x")
+    out = a.__getattr__("x")
     assert out == "'x'"
 
     a.y = 1
@@ -471,4 +494,12 @@ def test_argname_wrong_frame():
         ImproperUseError,
         match="Have you specified the right `frame` or `func`",
     ):
+        func(1)
+
+
+def test_argname_frame_out_of_range():
+    def func(x):
+        return argname("x", frame=999)
+
+    with pytest.raises(VarnameRetrievingError):
         func(1)

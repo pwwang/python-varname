@@ -25,30 +25,121 @@ from os import path
 from pathlib import Path
 from fnmatch import fnmatch
 from abc import ABC, abstractmethod
+import os
+import sysconfig
+from functools import lru_cache
 from typing import List, Union, Optional
 from types import FrameType, ModuleType, FunctionType
 
 from executing import Source
 
-try:
-    import sysconfig  # 3.10+
-except ImportError:  # pragma: no cover
-    from distutils import sysconfig  # type: ignore
-
-    STANDLIB_PATH = sysconfig.get_python_lib(standard_lib=True)
-else:
-    STANDLIB_PATH = sysconfig.get_path("stdlib")
-
 from .utils import (
+    config,
     IgnoreElemType,
     IgnoreType,
     MaybeDecoratedFunctionWarning,
+    VarnameRetrievingError,
     cached_getmodule,
     attach_ignore_id_to_module,
     frame_matches_module_by_ignore_id,
     check_qualname_by_source,
     debug_ignore_frame,
 )
+
+STANDLIB_PATH = sysconfig.get_path("stdlib")
+
+
+@lru_cache(maxsize=512)
+def _cached_realpath(filepath: str, cwd: str) -> str:
+    """Cached path.realpath keyed by path and working directory."""
+    return path.realpath(filepath)
+
+
+def _fast_realpath(filepath: Union[str, Path]) -> str:
+    """Resolve realpath with caching for absolute and relative paths."""
+    raw = os.fspath(filepath)
+    if path.isabs(raw):
+        return _cached_realpath(raw, "")
+    return _cached_realpath(raw, os.getcwd())
+
+
+@lru_cache(maxsize=512)
+def _is_stdlib_file(
+    co_filename: str, cwd: str, stdlib_dir: str, third_party_lib: str
+) -> bool:
+    """Cached check whether co_filename belongs to the standard library."""
+    filename = _cached_realpath(co_filename, cwd)
+    return filename.startswith(stdlib_dir) and not filename.startswith(
+        third_party_lib
+    )
+
+
+@lru_cache(maxsize=128)
+def _realpath_cached(filepath: str) -> str:
+    """`path.realpath` for a preset path, memoised across IgnoreList builds.
+
+    The argument is a module-level constant (a package dir, an ignore target
+    given by the user), so it is stable for the process lifetime. Frame
+    filenames are NOT routed through here; they vary per call.
+    """
+    return path.realpath(filepath)
+
+
+class _LazyFrameInfo:
+    """Lightweight FrameInfo replacement resolving metadata only on access."""
+
+    __slots__ = ("frame", "_info")
+
+    def __init__(self, frame: FrameType) -> None:
+        self.frame = frame
+        self._info: Optional[inspect.Traceback] = None
+
+    def _get_info(self) -> inspect.Traceback:
+        if self._info is None:
+            self._info = inspect.getframeinfo(self.frame, 0)
+        return self._info
+
+    @property
+    def filename(self) -> str:
+        return self._get_info().filename
+
+    @property
+    def lineno(self) -> int:
+        return self._get_info().lineno
+
+    @property
+    def function(self) -> str:
+        return self._get_info().function
+
+
+class _LazyFrameList:
+    """Sequence-like view over outer frames built lazily via f_back."""
+
+    __slots__ = ("_frames", "_next_frame")
+
+    def __init__(self, start_frame: Optional[FrameType]) -> None:
+        self._frames: List[_LazyFrameInfo] = []
+        self._next_frame: Optional[FrameType] = start_frame
+
+    def _advance_to(self, index: int) -> bool:
+        while len(self._frames) <= index:
+            if self._next_frame is None:
+                return False
+            self._frames.append(_LazyFrameInfo(self._next_frame))
+            self._next_frame = self._next_frame.f_back
+        return True
+
+    def has_index(self, index: int) -> bool:
+        if index < 0:
+            return False
+        return index < len(self._frames) or self._advance_to(index)
+
+    def __getitem__(self, index: int) -> _LazyFrameInfo:
+        if index >= 0 and (
+            index < len(self._frames) or self._advance_to(index)
+        ):
+            return self._frames[index]
+        raise IndexError("frame index out of range")
 
 
 class IgnoreElem(ABC):
@@ -108,6 +199,8 @@ class IgnoreModule(IgnoreElem, attrs=["module"]):
     """Ignore calls from a module or its submodules"""
 
     def _post_init(self) -> None:
+        self._modname = self.module.__name__
+        self._modprefix = f"{self._modname}."
         attach_ignore_id_to_module(self.module)
 
     def match(self, frame_no: int, frameinfos: List[inspect.FrameInfo]) -> bool:
@@ -115,8 +208,8 @@ class IgnoreModule(IgnoreElem, attrs=["module"]):
         module = cached_getmodule(frame.f_code)
         if module:
             return (
-                module.__name__ == self.module.__name__
-                or module.__name__.startswith(f"{self.module.__name__}.")
+                module.__name__ == self._modname
+                or module.__name__.startswith(self._modprefix)
             )
 
         return frame_matches_module_by_ignore_id(frame, self.module)
@@ -125,11 +218,14 @@ class IgnoreModule(IgnoreElem, attrs=["module"]):
 class IgnoreFilename(IgnoreElem, attrs=["filename"]):
     """Ignore calls from a module by matching its filename"""
 
+    def _post_init(self) -> None:
+        self._realpath = _realpath_cached(str(self.filename))
+
     def match(self, frame_no: int, frameinfos: List[inspect.FrameInfo]) -> bool:
         frame = frameinfos[frame_no].frame
 
         # in case of symbolic links
-        return path.realpath(frame.f_code.co_filename) == path.realpath(self.filename)
+        return _fast_realpath(frame.f_code.co_filename) == self._realpath
 
 
 class IgnoreDirname(IgnoreElem, attrs=["dirname"]):
@@ -140,33 +236,35 @@ class IgnoreDirname(IgnoreElem, attrs=["dirname"]):
     def _post_init(self) -> None:
 
         # Path object will turn into str here
-        self.dirname = path.realpath(self.dirname)  # type: str
+        self.dirname = _realpath_cached(str(self.dirname))  # type: str
 
         if not self.dirname.endswith(path.sep):
             self.dirname = f"{self.dirname}{path.sep}"
 
     def match(self, frame_no: int, frameinfos: List[inspect.FrameInfo]) -> bool:
         frame = frameinfos[frame_no].frame
-        filename = path.realpath(frame.f_code.co_filename)
+        filename = _fast_realpath(frame.f_code.co_filename)
 
         return filename.startswith(self.dirname)
 
 
 class IgnoreStdlib(IgnoreDirname, attrs=["dirname"]):
-    """Ignore standard libraries in sysconfig.get_python_lib(standard_lib=True)
+    """Ignore standard libraries in `sysconfig.get_path("stdlib")`.
 
-    But we need to ignore 3rd-party packages under site-packages/.
+    Third-party packages under site-packages/ are excluded from ignoring.
     """
 
-    def match(self, frame_no: int, frameinfos: List[inspect.FrameInfo]) -> bool:
-        frame = frameinfos[frame_no].frame
-        third_party_lib = f"{self.dirname}site-packages{path.sep}"
-        filename = path.realpath(frame.f_code.co_filename)
+    def _post_init(self) -> None:
+        super()._post_init()
+        self._third_party_lib = f"{self.dirname}site-packages{path.sep}"
 
-        return (
-            filename.startswith(self.dirname)
-            # Exclude 3rd-party libraries in site-packages
-            and not filename.startswith(third_party_lib)
+    def match(self, frame_no: int, frameinfos: List[inspect.FrameInfo]) -> bool:
+        co_filename = frameinfos[frame_no].frame.f_code.co_filename
+        if co_filename.startswith("<") and co_filename.endswith(">"):
+            return False
+        cwd = "" if path.isabs(co_filename) else os.getcwd()
+        return _is_stdlib_file(
+            co_filename, cwd, self.dirname, self._third_party_lib
         )
 
 
@@ -242,13 +340,15 @@ class IgnoreFilenameQualname(
 ):  # pragma: no cover
     """Ignore calls with given qualname in the module with the filename"""
 
+    def _post_init(self) -> None:
+        self._realpath = _realpath_cached(str(self.filename))
+
     def match(self, frame_no: int, frameinfos: List[inspect.FrameInfo]) -> bool:
         frame = frameinfos[frame_no].frame
 
-        frame_filename = path.realpath(frame.f_code.co_filename)
-        preset_filename = path.realpath(self.filename)
+        frame_filename = _fast_realpath(frame.f_code.co_filename)
         # return earlier to avoid qualname uniqueness check
-        if frame_filename != preset_filename:
+        if frame_filename != self._realpath:
             return False
 
         source = Source.for_frame(frame)
@@ -260,8 +360,13 @@ class IgnoreFilenameQualname(
 class IgnoreOnlyQualname(IgnoreElem, attrs=["_none", "qualname"]):
     """Ignore calls that match the given qualname, across all frames."""
 
+    def _post_init(self) -> None:
+        self._is_lambda_glob = self.qualname == "*<lambda>"
+
     def match(self, frame_no: int, frameinfos: List[inspect.FrameInfo]) -> bool:
         frame = frameinfos[frame_no].frame
+        if self._is_lambda_glob and frame.f_code.co_name != "<lambda>":
+            return False
 
         # module is None, check qualname only
         return fnmatch(
@@ -332,9 +437,13 @@ class IgnoreList:
             IgnoreStdlib(STANDLIB_PATH)  # type: ignore
         ]  # type: List[IgnoreElem]
         if ignore_varname:
-            ignore_list.append(create_ignore_elem(sys.modules[__package__ or __name__]))
+            ignore_list.append(
+                create_ignore_elem(sys.modules[__package__ or __name__])
+            )
         if ignore_lambda:
-            ignore_list.append(create_ignore_elem((None, "*<lambda>")))  # type: ignore
+            ignore_list.append(
+                create_ignore_elem((None, "*<lambda>"))  # type: ignore
+            )
         for ignore_elem in ignore:
             ignore_list.append(create_ignore_elem(ignore_elem))
 
@@ -362,16 +471,19 @@ class IgnoreList:
         """
         for ignore_elem in self.ignore_list:
             matched = ignore_elem.match(frame_no, frameinfos)  # type: ignore
-            if matched and isinstance(ignore_elem, IgnoreDecorated):
-                debug_ignore_frame(f"Ignored by {ignore_elem!r}", frameinfos[frame_no])
-                return ignore_elem.n_decor + 1
+            if not matched:
+                continue
 
-            if matched:
-                debug_ignore_frame(f"Ignored by {ignore_elem!r}", frameinfos[frame_no])
-                return 1
+            if config.debug:
+                debug_ignore_frame(
+                    f"Ignored by {ignore_elem!r}", frameinfos[frame_no]
+                )
+            if isinstance(ignore_elem, IgnoreDecorated):
+                return ignore_elem.n_decor + 1
+            return 1
         return 0
 
-    def get_frame(self, frame_no: int) -> Optional[FrameType]:
+    def get_frame(self, frame_no: int) -> FrameType:
         """Get the right frame by the frame number
 
         Args:
@@ -381,16 +493,22 @@ class IgnoreList:
             The desired frame
 
         Raises:
-            VarnameRetrievingError: if any exceptions raised during the process.
+            VarnameRetrievingError: if any exceptions raised during the process
+                or the requested frame cannot be reached.
         """
+        if frame_no <= 0:
+            raise VarnameRetrievingError(
+                f"Frame number must be positive, got {frame_no}."
+            )
+
         try:
             # since this function will be called by APIs
             # so we should skip that
-            frames = inspect.getouterframes(sys._getframe(2), 0)
+            frames = _LazyFrameList(sys._getframe(2))
             i = 0
 
-            while i < len(frames):
-                nextframe = self.nextframe_to_check(i, frames)
+            while frames.has_index(i):
+                nextframe = self.nextframe_to_check(i, frames)  # type: ignore
                 # ignored
                 if nextframe > 0:
                     i += nextframe
@@ -398,15 +516,18 @@ class IgnoreList:
 
                 frame_no -= 1
                 if frame_no == 0:
-                    debug_ignore_frame("Gotcha!", frames[i])
+                    if config.debug:
+                        debug_ignore_frame("Gotcha!", frames[i])  # type: ignore
                     return frames[i].frame
 
-                debug_ignore_frame(f"Skipping ({frame_no - 1} more to skip)", frames[i])
+                if config.debug:
+                    debug_ignore_frame(
+                        f"Skipping ({frame_no - 1} more to skip)",
+                        frames[i],  # type: ignore
+                    )
                 i += 1
 
         except Exception as exc:
-            from .utils import VarnameRetrievingError
-
             raise VarnameRetrievingError from exc
 
-        return None  # pragma: no cover
+        raise VarnameRetrievingError("Unable to retrieve the frame.")

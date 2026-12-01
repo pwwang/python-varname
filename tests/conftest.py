@@ -78,11 +78,7 @@ def frame_matches_module_by_ignore_id_false():
 
 
 def run_async(coro):
-    if sys.version_info < (3, 7):
-        loop = asyncio.get_event_loop()
-        return loop.run_until_complete(coro)
-    else:
-        return asyncio.run(coro)
+    return asyncio.run(coro)
 
 
 def module_from_source(name, source, tmp_path):
