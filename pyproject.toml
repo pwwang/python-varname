@@ -35,6 +35,7 @@ dev = [
     "ipykernel>=6",
     "flake8>=5.0.4",
     "mypy>=1.14.1",
+    "hypothesis>=6.141.1",
 ]
 docs = [
     "mkapi-fix>=0.1.1",

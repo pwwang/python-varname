@@ -1,0 +1,310 @@
+{
+ "repo": "python-varname",
+ "suite": {
+  "rc": 0,
+  "wall_s": 4.68,
+  "tail": ".................................                                        [100%]\n============================= slowest 5 durations ==============================\n0.38s call     tests/property/test_invariants.py::test_varname_multi_vars_target_shapes\n0.30s call     tests/property/test_invariants.py::test_argname_attribute_item_operator_reconstruction\n0.22s call     tests/property/test_invariants.py::test_varname_subscript_slice_and_nested_naming\n0.21s call     tests/property/test_invariants.py::test_jsobj_vars_only_and_frame_wrapping\n0.14s call     tests/property/test_invariants.py::test_varname_subscript_dynamic_expression_naming\n33 passed in 3.03s",
+  "stderr": ""
+ },
+ "collect_missing": [],
+ "prefix_results": [
+  {
+   "nodeid": "tests/property/test_invariants.py::test_varname_multi_vars_target_shapes",
+   "pre_fix_commit": "6a1e8bd16a0ff498959d288d2059d394fc704800",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 38.1,
+   "tail": "packages/hypothesis/internal/conjecture/engine.py:465: in _cache\n    self.__data_cache[key] = result\n    ^^^^^^^^^^^^^^^^^^^^^^\n../../../../python-varname/.venv/lib/python3.12/site-packages/hypothesis/internal/cache.py:139: in __setitem__\n    raise ValueError(\nE   ValueError: Cannot increase size of cache where all keys have been pinned.\n=========================== short test summary info ============================\nFAILED tests/property/test_invariants.py::test_varname_multi_vars_target_shapes\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 25.80s",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_varname_starred_target_names",
+   "pre_fix_commit": "362a8a9ee06ae477b223752229c3cff003b30ce1",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 2.2,
+   "tail": "E   Failing test case: test_varname_starred_target_names(\nE       # The test always failed when commented parts were varied together.\nE       tmp_path=PosixPath('/tmp/pytest-of-pwwang/pytest-829/test_varname_starred_target_na0'),\nE       ids=['B'],  # or any other generated value\nE       star_idx=0,  # or any other generated value\nE   )\n=========================== short test summary info ============================\nFAILED tests/property/test_invariants.py::test_varname_starred_target_names\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 1.83s",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_varname_attribute_and_basic_subscript_naming",
+   "pre_fix_commit": "be560cc2947413790c9a85302254de6cf239433c",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 5.6,
+   "tail": "    |     case=('subscript',\n    |      'B',\n    |      None,\n    |      ('const', None)),  # or any other generated value\n    | )\n    +------------------------------------\n=========================== short test summary info ============================\nFAILED tests/property/test_invariants.py::test_varname_attribute_and_basic_subscript_naming\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 4.57s",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_annotated_assignment_target",
+   "pre_fix_commit": "e00c0716adc4f0b188218a7533ff499537f3ea26",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 1.6,
+   "tail": "    raise VarnameRetrievingError(\nE   varname.VarnameRetrievingError: Failed to retrieve the variable name.\nE   Failing test case: test_annotated_assignment_target(\nE       tmp_path=PosixPath('/tmp/pytest-of-pwwang/pytest-831/test_annotated_assignment_targ0'),\nE       case=('B', [], 'int'),  # or any other generated value\nE   )\n=========================== short test summary info ============================\nFAILED tests/property/test_invariants.py::test_annotated_assignment_target - ...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 1.31s",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_varname_walrus_assignment",
+   "pre_fix_commit": "dd1146ecc6235e053ff3587bb321abd75e2754a7",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 2.0,
+   "tail": "E   \nE   \nE   Failing test case: test_varname_walrus_assignment(\nE       tmp_path=PosixPath('/tmp/pytest-of-pwwang/pytest-832/test_varname_walrus_assignment0'),\nE       ids=['j', 'n'],\nE   )\n=========================== short test summary info ============================\nFAILED tests/property/test_invariants.py::test_varname_walrus_assignment - va...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 1.67s",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_strict_mode_direct_assignment",
+   "pre_fix_commit": "867e4aeec892915c496a31a19cfd933a6d67fc8a",
+   "outcome": "error_pre_fix",
+   "rc": 4,
+   "wall_s": 0.1,
+   "tail": "",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_multiple_target_assignment_rightmost",
+   "pre_fix_commit": "67ee70ff477109324beebfea21663a156160760b",
+   "outcome": "error_pre_fix",
+   "rc": 4,
+   "wall_s": 0.1,
+   "tail": "",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_varname_subscript_dynamic_expression_naming",
+   "pre_fix_commit": "577c803af1d919bf20ae2a4da170d8536b795c84",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 3.5,
+   "tail": "   - ast.Starred (e.g. *x)\nE     - ast.Subscript with slice of the above nodes (e.g. x[y])\nE   Failing test case: test_varname_subscript_dynamic_expression_naming(\nE       tmp_path=PosixPath('/tmp/pytest-of-pwwang/pytest-833/test_varname_subscript_dynamic0'),\nE       case=('mY', 'c is not g', ['c = 2', 'g = 3', 'G = 1']),\nE   )\n=========================== short test summary info ============================\nFAILED tests/property/test_invariants.py::test_varname_subscript_dynamic_expression_naming\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 3.03s",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_varname_subscript_slice_and_nested_naming",
+   "pre_fix_commit": "578a9fe6ee0a8423f5fc22c7e461b894fb69595a",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 43.8,
+   "tail": "t always failed when commented parts were varied together.\n    |     tmp_path=PosixPath('/tmp/pytest-of-pwwang/pytest-834/test_varname_subscript_slice_a0'),\n    |     case=('B', 'None', [], 'None'),  # or any other generated value\n    |     step=1,  # or any other generated value\n    | )\n    +------------------------------------\n=========================== short test summary info ============================\nFAILED tests/property/test_invariants.py::test_varname_subscript_slice_and_nested_naming\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 32.07s",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_nameof_attribute_names",
+   "pre_fix_commit": "1319c549f75b599d78108572cdb54a1d6e054f3c",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 2.2,
+   "tail": "E   varname.VarnameRetrievingError: Only variables should be passed to nameof.\nE   Failing test case: test_nameof_attribute_names(\nE       tmp_path=PosixPath('/tmp/pytest-of-pwwang/pytest-835/test_nameof_attribute_names0'),\nE       ids=['B'],\nE       base='G',\nE   )\n=========================== short test summary info ============================\nFAILED tests/property/test_invariants.py::test_nameof_attribute_names - varna...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 1.74s",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_nameof_names_and_sources",
+   "pre_fix_commit": "86236b62f12dc5b7840009dd32c50fb550d491de",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 2.7,
+   "tail": "e 'nameof' from 'varname' (/home/pwwang/github/.opt-run/property/prefix/python-varname-86236b62f1/varname/__init__.py)\nE   Failing test case: test_nameof_names_and_sources(\nE       tmp_path=PosixPath('/tmp/pytest-of-pwwang/pytest-836/test_nameof_names_and_sources0'),\nE       ids=['B', 'D', 'E', 'F'],  # or any other generated value\nE   )\n=========================== short test summary info ============================\nFAILED tests/property/test_invariants.py::test_nameof_names_and_sources - Imp...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 2.48s",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_bytecode_nameof_fallback",
+   "pre_fix_commit": "6a9d9d95d84505d8078616c75d2ddd4439f726d9",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 2.5,
+   "tail": "E   Failing test case: test_bytecode_nameof_fallback(\nE       # The test always failed when commented parts were varied together.\nE       tmp_path=PosixPath('/tmp/pytest-of-pwwang/pytest-837/test_bytecode_nameof_fallback0'),\nE       var='B',  # or any other generated value\nE       attr='B',  # or any other generated value\nE   )\n=========================== short test summary info ============================\nFAILED tests/property/test_invariants.py::test_bytecode_nameof_fallback - Val...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 2.16s",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_argname_positional_sources",
+   "pre_fix_commit": "de05e95300ab6a6eb8f3cec9e69473c2a9f03281",
+   "outcome": "error_pre_fix",
+   "rc": 4,
+   "wall_s": 0.1,
+   "tail": "",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_argname_star_selection_and_expansion",
+   "pre_fix_commit": "578a9fe6ee0a8423f5fc22c7e461b894fb69595a",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 9.9,
+   "tail": "E   Failing test case: test_argname_star_selection_and_expansion(\nE       # The test always failed when commented parts were varied together.\nE       tmp_path=PosixPath('/tmp/pytest-of-pwwang/pytest-838/test_argname_star_selection_an0'),\nE       ids=['B', 'A0'],\nE       n=1,  # or any other generated value\nE   )\n=========================== short test summary info ============================\nFAILED tests/property/test_invariants.py::test_argname_star_selection_and_expansion\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 9.00s",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_argname_kwargs_unpacking",
+   "pre_fix_commit": "a39f4c9cbe3cbaf8b4988f62bf0a8da9f4b77b1c",
+   "outcome": "error_pre_fix",
+   "rc": 4,
+   "wall_s": 0.1,
+   "tail": "",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_argname_ignore_wrapper",
+   "pre_fix_commit": "a39f4c9cbe3cbaf8b4988f62bf0a8da9f4b77b1c",
+   "outcome": "error_pre_fix",
+   "rc": 4,
+   "wall_s": 0.1,
+   "tail": "",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_argname_dispatch_resolution",
+   "pre_fix_commit": "54075dbb1617702d63edecd92bb5417debed7890",
+   "outcome": "error_pre_fix",
+   "rc": 4,
+   "wall_s": 0.1,
+   "tail": "",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_argname_attribute_item_operator_reconstruction",
+   "pre_fix_commit": "8ec7a869364a1016a482c6143752afeba3a7f8d4",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 2.3,
+   "tail": "'ast.Call' node, but got <class 'ast.Attribute'>. Are you using 'argname' inside a function?\nE   Failing test case: test_argname_attribute_item_operator_reconstruction(\nE       tmp_path=PosixPath('/tmp/pytest-of-pwwang/pytest-839/test_argname_attribute_item_op0'),\nE       case=('n', 'True', 'True', 'None', 'None', []),\nE   )\n=========================== short test summary info ============================\nFAILED tests/property/test_invariants.py::test_argname_attribute_item_operator_reconstruction\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 1.96s",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_ignore_qualname_regex_function[module]",
+   "pre_fix_commit": "a9c86fcbe97c78c1f86d77a6980ea62529029cd4",
+   "outcome": "PASSED_pre_fix(not_demonstrated)",
+   "rc": 0,
+   "wall_s": 0.9,
+   "tail": ".                                                                        [100%]\n1 passed in 0.10s",
+   "attempts": 4
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_ignore_qualname_regex_function[function]",
+   "pre_fix_commit": "a9c86fcbe97c78c1f86d77a6980ea62529029cd4",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 0.2,
+   "tail": "Failed to retrieve the variable name.\nE     \nE   assert 1 == 0\nE    +  where 1 = CompletedProcess(args=['/home/pwwang/github/python-varname/.venv/bin/python', '-c', '\\nimport sys, tempfile, pathlib, ...n varname\\n    raise VarnameRetrievingError(\\nvarname.VarnameRetrievingError: Failed to retrieve the variable name.\\n').returncode\n=========================== short test summary info ============================\nFAILED tests/property/test_invariants.py::test_ignore_qualname_regex_function[function]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.11s",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_ignore_qualname_regex_function[module-qualname]",
+   "pre_fix_commit": "a9c86fcbe97c78c1f86d77a6980ea62529029cd4",
+   "outcome": "PASSED_pre_fix(not_demonstrated)",
+   "rc": 0,
+   "wall_s": 0.9,
+   "tail": ".                                                                        [100%]\n1 passed in 0.10s",
+   "attempts": 4
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_ignore_qualname_regex_function[module-wildcard-qualname]",
+   "pre_fix_commit": "a9c86fcbe97c78c1f86d77a6980ea62529029cd4",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 0.2,
+   "tail": " to multiple objects.\nE     \nE   assert 1 == 0\nE    +  where 1 = CompletedProcess(args=['/home/pwwang/github/python-varname/.venv/bin/python', '-c', '\\nimport sys, tempfile, pathlib, ...nAssertionError: Qualname \\'*Wrap\\' in \\'prop_ignore_mod_Wrap_Inner\\' doesn\\'t exist or refers to multiple objects.\\n').returncode\n=========================== short test summary info ============================\nFAILED tests/property/test_invariants.py::test_ignore_qualname_regex_function[module-wildcard-qualname]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.12s",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_ignore_pathlib_equivalence",
+   "pre_fix_commit": "a149ab3c336bfe0595ca04815134d395e17f2c28",
+   "outcome": "error_pre_fix",
+   "rc": 4,
+   "wall_s": 0.1,
+   "tail": "",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_ignore_stdlib_site_packages_separation",
+   "pre_fix_commit": "e63db96accee4b661d9d0fb2c2779efa5d3d91c0",
+   "outcome": "error_pre_fix",
+   "rc": 4,
+   "wall_s": 0.1,
+   "tail": "",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_rich_exc_message_fallback_no_source",
+   "pre_fix_commit": "017c1f24952281aada86705d4c419e4677c58a29",
+   "outcome": "error_pre_fix",
+   "rc": 4,
+   "wall_s": 0.2,
+   "tail": "",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_exception_warning_hierarchy_rich_message",
+   "pre_fix_commit": "d3182fd1deefc89c079100de986fdf5034616c5e",
+   "outcome": "error_pre_fix",
+   "rc": 4,
+   "wall_s": 0.1,
+   "tail": "",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_improper_use_error_classification",
+   "pre_fix_commit": "c31b9b5adf9ac80bc3ffdcfde3ca678be727c4bf",
+   "outcome": "error_pre_fix",
+   "rc": 4,
+   "wall_s": 0.1,
+   "tail": "",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_frame_index_out_of_range_errors",
+   "pre_fix_commit": "578a9fe6ee0a8423f5fc22c7e461b894fb69595a",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 2.1,
+   "tail": "             ^^^^^^^^^^^^^^\nE   AttributeError: 'NoneType' object has no attribute 'f_lineno'\nE   Failing test case: test_frame_index_out_of_range_errors(\nE       tmp_path=PosixPath('/tmp/pytest-of-pwwang/pytest-850/test_frame_index_out_of_range_0'),\nE       frame=-1,  # or any other generated value\nE   )\n=========================== short test summary info ============================\nFAILED tests/property/test_invariants.py::test_frame_index_out_of_range_errors\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 1.80s",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_exec_code_visible_source",
+   "pre_fix_commit": "84320c6b7e06d57b170932e999531ca72116ca6d",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 1.2,
+   "tail": "annot import name 'exec_code' from 'varname.helpers' (/home/pwwang/github/.opt-run/property/prefix/python-varname-84320c6b7e/varname/helpers.py)\nE   Failing test case: test_exec_code_visible_source(\nE       tmp_path=PosixPath('/tmp/pytest-of-pwwang/pytest-851/test_exec_code_visible_source0'),\nE       target='B',\nE       value=None,\nE   )\n=========================== short test summary info ============================\nFAILED tests/property/test_invariants.py::test_exec_code_visible_source - Imp...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.97s",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_jsobj_vars_only_and_frame_wrapping",
+   "pre_fix_commit": "14b5c41960d1dd3f01d1e722e601c7b852b7c30f",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 6.7,
+   "tail": "E       tmp_path=PosixPath('/tmp/pytest-of-pwwang/pytest-852/test_jsobj_vars_only_and_frame0'),\nE       case=('g',\nE        'E',\nE        'z',\nE        ['\\U000ac73bD\\x1d\\x9d\\x00\\U000c9666\\x1b\\x8e', '\\n$\u00c5', None]),\nE   )\n=========================== short test summary info ============================\nFAILED tests/property/test_invariants.py::test_jsobj_vars_only_and_frame_wrapping\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 3.18s",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_debug_name_value_rendering",
+   "pre_fix_commit": "692803386a57e5f75da7570a47f2714846572214",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 35.0,
+   "tail": "ackages/hypothesis/internal/conjecture/engine.py:465: in _cache\n    self.__data_cache[key] = result\n    ^^^^^^^^^^^^^^^^^^^^^^\n../../../../python-varname/.venv/lib/python3.12/site-packages/hypothesis/internal/cache.py:139: in __setitem__\n    raise ValueError(\nE   ValueError: Cannot increase size of cache where all keys have been pinned.\n=========================== short test summary info ============================\nFAILED tests/property/test_invariants.py::test_debug_name_value_rendering - V...\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 22.43s",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_register_decorator_naming_cleanup",
+   "pre_fix_commit": "a9c86fcbe97c78c1f86d77a6980ea62529029cd4",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 42.6,
+   "tail": "ackages/hypothesis/internal/conjecture/engine.py:465: in _cache\n    self.__data_cache[key] = result\n    ^^^^^^^^^^^^^^^^^^^^^^\n../../../../python-varname/.venv/lib/python3.12/site-packages/hypothesis/internal/cache.py:139: in __setitem__\n    raise ValueError(\nE   ValueError: Cannot increase size of cache where all keys have been pinned.\n=========================== short test summary info ============================\nFAILED tests/property/test_invariants.py::test_register_decorator_naming_cleanup\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 27.55s",
+   "attempts": 1
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_will_attribute_name_contexts",
+   "pre_fix_commit": "e406494594fcc740a747b553a5d16d9eb4233b6b",
+   "outcome": "failed_pre_fix",
+   "rc": 1,
+   "wall_s": 4.4,
+   "tail": " AssertionError: assert None == 'D'\nE    +  where None = <varname_snippet_1d42714b8a1f4bf6.C object at 0x7fb3b8cef890>.will\nE   Failing test case: test_will_attribute_name_contexts(\nE       tmp_path=PosixPath('/tmp/pytest-of-pwwang/pytest-855/test_will_attribute_name_conte0'),\nE       ids=['B', 'D', 'E'],  # or any other generated value\nE   )\n=========================== short test summary info ============================\nFAILED tests/property/test_invariants.py::test_will_attribute_name_contexts\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 4.14s",
+   "attempts": 1
+  }
+ ],
+ "errors": []
+}
