@@ -9,24 +9,26 @@ Attributes:
         Espectially for modules that can't be retrieved by
         `inspect.getmodule(frame)`
 """
+from __future__ import annotations
 
 import sys
-import dis
 import ast
 import warnings
-import inspect
 from os import path
 from pathlib import Path
 from functools import lru_cache, singledispatch
 from types import ModuleType, FunctionType, CodeType, FrameType
-from typing import Tuple, Union, List, Mapping, Callable, Dict, Optional
+from typing import TYPE_CHECKING, Tuple, Union, List, Mapping, Callable, Dict, Optional
+
+if TYPE_CHECKING:  # pragma: no cover
+    # Only used in annotations; imported lazily at runtime to keep import light
+    import inspect
+    from executing import Source
 
 if sys.version_info < (3, 10):  # pragma: no cover
     from typing_extensions import TypeAlias
 else:
     from typing import TypeAlias
-
-from executing import Source
 
 OP2MAGIC = {
     ast.Add: "__add__",
@@ -168,6 +170,8 @@ class UsingExecWarning(VarnameWarning):
 @lru_cache()
 def cached_getmodule(codeobj: CodeType):
     """Cached version of inspect.getmodule"""
+    import inspect
+
     return inspect.getmodule(codeobj)
 
 
@@ -203,6 +207,8 @@ def get_node_by_frame(
     """Get the node by frame, raise errors if possible"""
     if frame is None:
         return None
+    from executing import Source
+
     exect = Source.executing(frame)  # type: ignore
 
     if exect.node:
@@ -322,6 +328,8 @@ def bytecode_nameof(code: CodeType, offset: int) -> str:
     python shell, with `eval`, or other circumstances where the code is
     manipulated to run but sourcecode is not available.
     """
+    import dis
+
     kwargs: Dict[str, bool] = (
         {"show_caches": True} if sys.version_info[:2] >= (3, 11) else {}
     )
@@ -468,11 +476,15 @@ def argnode_source(
 @lru_cache(maxsize=256)
 def _cached_func_signature(func: FunctionType) -> inspect.Signature:
     """Cached version of inspect.signature for plain functions."""
+    import inspect
+
     return inspect.signature(func, follow_wrapped=False)
 
 
 def _cached_signature(func: Callable) -> inspect.Signature:
     """Get signature of func, caching plain functions without custom __signature__."""
+    import inspect
+
     if type(func) is FunctionType and getattr(func, "__signature__", None) is None:
         return _cached_func_signature(func)
     return inspect.signature(func, follow_wrapped=False)
@@ -494,6 +506,8 @@ def get_argument_sources(
     >>> func(y, x, c=1)
     >>> # argument_sources = {'a': 'y', 'b', 'x', 'c': ast.Num(n=1)}
     """
+    import inspect
+
     # <Signature (a, b, c, d=4)>
     signature = _cached_signature(func)
     # func(y, x, c=z)
@@ -662,6 +676,8 @@ def rich_exc_message(msg: str, node: ast.AST, context_lines: int = 4) -> str:
     frame = getattr(node, "__frame__", None)  # type: Optional[FrameType]
     if frame is None:
         return f"{msg}\n"
+    import inspect
+
     lineno = node.lineno - 1  # type: int  # type: ignore
     col_offset = node.col_offset  # type: int  # type: ignore
     filename = frame.f_code.co_filename  # type: str

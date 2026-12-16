@@ -1,0 +1,192 @@
+{
+ "schema_version": 1,
+ "repo": "python-varname",
+ "dist_name": "varname",
+ "relation": "transitive",
+ "pinned_version": ">=1.0",
+ "installed_version": "1.1.0",
+ "installed_version_inventory": "1.1.0",
+ "generated_at": "2026-12-15T14:08:02.996443-07:00",
+ "git": {
+  "default_branch": "master",
+  "base_ref": "origin/master",
+  "base_sha": "e72ae51c1cbba88bf3dbda5645ce6397168c289a",
+  "working_branch": "opt/aggressive-optimization",
+  "task": "t_322e8182",
+  "harness_commit": "6b706a75774d41ff25d20b2f8d09110d0fdde2e7",
+  "no_library_source_changes": true
+ },
+ "environment": {
+  "wsl": {
+   "wsl_distro": "Ubuntu-24.04",
+   "wsl_kernel": "6.18.40.1-microsoft-standard-WSL2",
+   "host_cpu_model": "13th Gen Intel(R) Core(TM) i9-13900",
+   "cpu_count": 32,
+   "memory_gb": 23.5,
+   "uv_version": "uv 0.11.6 (x86_64-unknown-linux-gnu)",
+   "system_python": "Python 3.12.16",
+   "load_average_at_build": [
+    0.94,
+    2.7,
+    6.21
+   ],
+   "machine_note": "shared dev box; other unrelated agent workloads (langgraph/smart-cyto) were running during measurements - every timing is a median of >=5 samples"
+  },
+  "repo_venv": {
+   "version_info": "3.12.16",
+   "include_system_site_packages": "false",
+   "uv": "0.11.6"
+  },
+  "python_version": "3.12.16",
+  "python_executable": "/home/pwwang/github/python-varname/.venv/bin/python"
+ },
+ "test_suite": {
+  "documented": "CI build.yml: uv sync --all-extras; uv run pytest tests/",
+  "sync_command": "uv sync --all-extras",
+  "prep_command": null,
+  "test_command": "uv run pytest tests/",
+  "reproduce": "cd ~/github/python-varname && uv sync --all-extras && uv run pytest tests/ --junitxml=<out>/junit.xml",
+  "status": "completed",
+  "counts": {
+   "tests": 91,
+   "passed": 91,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0
+  },
+  "wall_seconds": 1.666,
+  "exit_code": 0,
+  "junit_xml": "/home/pwwang/github/.opt-run/raw/tests/python-varname/junit.xml",
+  "failures": [],
+  "skipped_tests": [],
+  "skip_reason": null,
+  "notes": [
+   "wall_seconds is from the second (idle, sequential) pass; the first pass ran while benchmark probes were also executing and is kept as wall_seconds_pass1_concurrent_load",
+   "no pre-existing failures"
+  ],
+  "wall_seconds_pass1_concurrent_load": 2.167
+ },
+ "import_time": {
+  "command": "python -c \"import varname\"",
+  "runs": 5,
+  "import_seconds": {
+   "median": 0.022563,
+   "min": 0.02181,
+   "max": 0.022928,
+   "runs": [
+    0.02181,
+    0.022928,
+    0.022071,
+    0.022563,
+    0.022571
+   ]
+  },
+  "startup_seconds": {
+   "median": 0.006181,
+   "min": 0.006055,
+   "max": 0.00668,
+   "runs": [
+    0.006055,
+    0.00668,
+    0.006132,
+    0.006181,
+    0.006274
+   ]
+  },
+  "import_delta_median_seconds": 0.016382,
+  "python": "/home/pwwang/github/python-varname/.venv/bin/python",
+  "note": "fresh interpreter per sample; startup_seconds = `python -c pass` baseline; median of --runs=5"
+ },
+ "cache_probe": {
+  "kind": "pure_call",
+  "description": "nameof(x) on two fixed local variables",
+  "measurement": {
+   "first_call_seconds": 0.001992,
+   "repeat_call_seconds_median": 2.6e-05,
+   "repeat_call_seconds_min": 2.3e-05,
+   "repeat_call_seconds_max": 6.1e-05,
+   "repeats": 9,
+   "repeat_runs": [
+    6.1e-05,
+    3.8e-05,
+    2.8e-05,
+    2.6e-05,
+    2.6e-05,
+    2.7e-05,
+    2.5e-05,
+    2.3e-05,
+    2.3e-05
+   ],
+   "first_over_repeat_ratio": 75.906
+  },
+  "note": "first_call = first evaluation on the input; repeat_call = median of 9 subsequent evaluations in the same process on the same input; first_over_repeat_ratio is the headroom a perfect memo cache would recover. The first call can include one-time lazy imports/initialization performed inside the callable (e.g. pipen-filters' slugify imports python-slugify on first use; pipen-args' Parser caches the parsed namespace after the first parse), so the ratio is an upper bound on steady-state re-computation cost."
+ },
+ "existing_benchmarks": {
+  "found": false,
+  "checked": [
+   "benchmarks/ or bench/ or asv config in repo root",
+   "tests/** for pytest-benchmark fixtures"
+  ],
+  "files": [],
+  "benchmark_test_files": [],
+  "note": "none: no benchmark suite / pytest-benchmark tests exist in repo at base commit"
+ },
+ "immunopipe_chain": {
+  "description": "measured inside immunopipe's venv (python 3.12.16) by immunopipe/benchmarks/immunopipe_chain.py",
+  "reproduce": "cd ~/github/immunopipe && uv run --no-sync python benchmarks/immunopipe_chain.py --json -",
+  "cold_imports": [
+   {
+    "module": "varname",
+    "package": "python-varname",
+    "runs": 5,
+    "startup_median_seconds": 0.006414,
+    "import_median_seconds": 0.023477,
+    "import_min_seconds": 0.02226,
+    "import_max_seconds": 0.025097,
+    "import_delta_median_seconds": 0.017063,
+    "import_runs": [
+     0.025097,
+     0.023477,
+     0.023597,
+     0.02226,
+     0.022396
+    ]
+   }
+  ],
+  "chain_step": {
+   "package": "python-varname",
+   "desc": "nameof(x), nameof(y) on two fixed locals",
+   "setup_seconds": 3e-06,
+   "status": "ok",
+   "first_call_seconds": 0.004079,
+   "repeat_call_seconds_median": 0.000349,
+   "repeat_call_seconds_min": 0.000336,
+   "repeat_call_seconds_max": 0.000554,
+   "repeats": 7,
+   "repeat_runs": [
+    0.000349,
+    0.00044,
+    0.000554,
+    0.000344,
+    0.000342,
+    0.000468,
+    0.000336
+   ],
+   "first_over_repeat_ratio": 11.678
+  }
+ },
+ "harness_files": [
+  "benchmarks/opt_baseline.py",
+  "benchmarks/baseline.json"
+ ],
+ "measurement_protocol": {
+  "test_suite_wall_seconds": "wall clock of the documented test command measured on a second, idle, sequential pass (timeout 1800s; junitxml report parsed for counts)",
+  "import_time": "fresh interpreter `python -c 'import <module>'` vs `python -c pass`, interleaved, median of 5; import_delta = median(import) - median(startup)",
+  "cache_probe": "code in benchmarks/opt_baseline.py: warm setup excluded, first call vs median of 9 repeated calls on identical input in one process",
+  "machine": "WSL Ubuntu-24.04 on Windows 11 host, see environment.wsl"
+ },
+ "raw": {
+  "tests": "/home/pwwang/github/.opt-run/raw/tests/python-varname",
+  "probe": "/home/pwwang/github/.opt-run/raw/probes/python-varname.json"
+ }
+}
