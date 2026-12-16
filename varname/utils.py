@@ -18,7 +18,12 @@ from os import path
 from pathlib import Path
 from functools import lru_cache, singledispatch
 from types import ModuleType, FunctionType, CodeType, FrameType
-from typing import Tuple, Union, List, Mapping, Callable, Dict, Optional
+from typing import TYPE_CHECKING, Tuple, Union, List, Mapping, Callable, Dict, Optional
+
+if TYPE_CHECKING:  # pragma: no cover
+    # Only used in annotations; imported lazily at runtime to keep import light
+    import inspect
+    from executing import Source
 
 if sys.version_info < (3, 10):  # pragma: no cover
     from typing_extensions import TypeAlias

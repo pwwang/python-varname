@@ -28,8 +28,12 @@ from abc import ABC, abstractmethod
 import os
 import sysconfig
 from functools import lru_cache
-from typing import List, Union, Optional
+from typing import TYPE_CHECKING, List, Union, Optional
 from types import FrameType, ModuleType, FunctionType
+
+if TYPE_CHECKING:  # pragma: no cover
+    # Only used in annotations; imported lazily at runtime to keep import light
+    import inspect
 
 from .utils import (
     config,
