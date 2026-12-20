@@ -1,0 +1,1045 @@
+{
+ "repo": "python-varname",
+ "tests": [
+  {
+   "nodeid": "tests/property/test_invariants.py::test_varname_multi_vars_target_shapes",
+   "invariant": "With multi_vars=True, varname returns every left-hand-side name in assignment-target order and shape for nested list/tuple targets, while a lone simple target still yields a one-element tuple.",
+   "fix_commits": [
+    "09498d86a440e6b49af3016e9d6b290110fab524"
+   ],
+   "primary_fix": "09498d86a440e6b49af3016e9d6b290110fab524",
+   "pre_fix_commit": "6a1e8bd16a0ff498959d288d2059d394fc704800",
+   "demonstrated": "confirmed: FAILED at pre-fix 6a1e8bd16a"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_varname_starred_target_names",
+   "invariant": "Starred assignment targets preserve the star marker on the corresponding captured name while all other target names remain unstarred.",
+   "fix_commits": [
+    "350c6c54c4c0013606fa7c3ccfad9d5bb2cc7efa"
+   ],
+   "primary_fix": "350c6c54c4c0013606fa7c3ccfad9d5bb2cc7efa",
+   "pre_fix_commit": "362a8a9ee06ae477b223752229c3cff003b30ce1",
+   "demonstrated": "confirmed: FAILED at pre-fix 362a8a9ee0"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_varname_attribute_and_basic_subscript_naming",
+   "invariant": "varname names an attribute target by its full dotted path and a basic constant/name subscript target by its bracketed expression.",
+   "fix_commits": [
+    "529a90b6e8bc090117ba617424abb9e1a2d0c002",
+    "ea1ec82fa608d13cb6d44f849b9df3c6a7c90501"
+   ],
+   "primary_fix": "ea1ec82fa608d13cb6d44f849b9df3c6a7c90501",
+   "pre_fix_commit": "be560cc2947413790c9a85302254de6cf239433c",
+   "demonstrated": "confirmed: FAILED at pre-fix be560cc294"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_annotated_assignment_target",
+   "invariant": "An annotated assignment target is recovered by varname as the assigned plain or dotted attribute name, never losing the annotation context.",
+   "fix_commits": [
+    "bd6b2d5e5f394afdfc6fef36b7ce1180c43b6a09"
+   ],
+   "primary_fix": "bd6b2d5e5f394afdfc6fef36b7ce1180c43b6a09",
+   "pre_fix_commit": "e00c0716adc4f0b188218a7533ff499537f3ea26",
+   "demonstrated": "confirmed: FAILED at pre-fix e00c0716ad"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_varname_walrus_assignment",
+   "invariant": "Named-expression assignment targets (walrus :=) yield the assigned variable name in list, conditional and value expression contexts.",
+   "fix_commits": [
+    "d3182fd1deefc89c079100de986fdf5034616c5e",
+    "7e42e8a5523a259a277d7e397536f4f2705e77d6"
+   ],
+   "primary_fix": "7e42e8a5523a259a277d7e397536f4f2705e77d6",
+   "pre_fix_commit": "dd1146ecc6235e053ff3587bb321abd75e2754a7",
+   "demonstrated": "confirmed: FAILED at pre-fix dd1146ecc6"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_strict_mode_direct_assignment",
+   "invariant": "strict=True rejects indirect assignment wrappers with ImproperUseError while strict=False returns the enclosing target name, and explicit strict values control that distinction.",
+   "fix_commits": [
+    "d3182fd1deefc89c079100de986fdf5034616c5e",
+    "059f7f748b3dd5eb6d08d7ecca92d026ba4b11d6"
+   ],
+   "primary_fix": "d3182fd1deefc89c079100de986fdf5034616c5e",
+   "pre_fix_commit": "867e4aeec892915c496a31a19cfd933a6d67fc8a",
+   "demonstrated": "confirmed: ERRORED at pre-fix 867e4aeec8"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_multiple_target_assignment_rightmost",
+   "invariant": "For a chained assignment a = b = ... = expr, varname selects the rightmost target and emits MultiTargetAssignmentWarning.",
+   "fix_commits": [
+    "059f7f748b3dd5eb6d08d7ecca92d026ba4b11d6"
+   ],
+   "primary_fix": "059f7f748b3dd5eb6d08d7ecca92d026ba4b11d6",
+   "pre_fix_commit": "67ee70ff477109324beebfea21663a156160760b",
+   "demonstrated": "confirmed: ERRORED at pre-fix 67ee70ff47"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_varname_subscript_dynamic_expression_naming",
+   "invariant": "Subscript assignment targets containing dynamic binary, comparison, boolean or unary index expressions preserve the full normalized expression text.",
+   "fix_commits": [
+    "d7b67e4549b084cdddfdff9334a209c1e4e58157"
+   ],
+   "primary_fix": "d7b67e4549b084cdddfdff9334a209c1e4e58157",
+   "pre_fix_commit": "577c803af1d919bf20ae2a4da170d8536b795c84",
+   "demonstrated": "confirmed: FAILED at pre-fix 577c803af1"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_varname_subscript_slice_and_nested_naming",
+   "invariant": "Subscript naming preserves slice components including step-only slices and recursively renders nested list/tuple container subscripts.",
+   "fix_commits": [
+    "fc923dd5209b3c71dc06558980781f76950271f5"
+   ],
+   "primary_fix": "fc923dd5209b3c71dc06558980781f76950271f5",
+   "pre_fix_commit": "578a9fe6ee0a8423f5fc22c7e461b894fb69595a",
+   "demonstrated": "confirmed: FAILED at pre-fix 578a9fe6ee"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_nameof_attribute_names",
+   "invariant": "nameof on a dotted attribute returns the final attribute name by default and the full dotted source when vars_only=False.",
+   "fix_commits": [
+    "529a90b6e8bc090117ba617424abb9e1a2d0c002",
+    "e63db96accee4b661d9d0fb2c2779efa5d3d91c0",
+    "ea1ec82fa608d13cb6d44f849b9df3c6a7c90501"
+   ],
+   "primary_fix": "529a90b6e8bc090117ba617424abb9e1a2d0c002",
+   "pre_fix_commit": "1319c549f75b599d78108572cdb54a1d6e054f3c",
+   "demonstrated": "confirmed: FAILED at pre-fix 1319c549f7"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_nameof_names_and_sources",
+   "invariant": "nameof returns variable names for single and multiple variables, full source under vars_only=False, and rejects unsupported expression forms with ImproperUseError.",
+   "fix_commits": [
+    "41f25414a71ae69879cc12ae0586da63b8636ae3",
+    "e63db96accee4b661d9d0fb2c2779efa5d3d91c0",
+    "821bb86c81f516246c8d43c672383625032a81e1"
+   ],
+   "primary_fix": "821bb86c81f516246c8d43c672383625032a81e1",
+   "pre_fix_commit": "86236b62f12dc5b7840009dd32c50fb550d491de",
+   "demonstrated": "confirmed: FAILED at pre-fix 86236b62f1"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_bytecode_nameof_fallback",
+   "invariant": "When source is unavailable in exec/<string>, nameof falls back to bytecode inspection to recover variable and attribute names and raises VarnameRetrievingError for multi-argument expressions it cannot reconstruct.",
+   "fix_commits": [
+    "aff7a917209120bca857efec4ce7f8b7345ae3ec",
+    "c58d3d8e4ce8658cb19c764e7b1ace880bb6c8da",
+    "a54d3b759d2e32e955f300f724fd8e09917e19cf",
+    "4cdd1dd295214119467cea728bcbdef6bbf05f26"
+   ],
+   "primary_fix": "4cdd1dd295214119467cea728bcbdef6bbf05f26",
+   "pre_fix_commit": "6a9d9d95d84505d8078616c75d2ddd4439f726d9",
+   "demonstrated": "confirmed: FAILED at pre-fix 6a9d9d95d8"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_argname_positional_sources",
+   "invariant": "argname with string argument names returns the exact source text of each requested positional argument in call order, whether variables or constants.",
+   "fix_commits": [
+    "28f86246d4ad675682f35da6c844e3e9bd93aa48",
+    "059f7f748b3dd5eb6d08d7ecca92d026ba4b11d6"
+   ],
+   "primary_fix": "28f86246d4ad675682f35da6c844e3e9bd93aa48",
+   "pre_fix_commit": "de05e95300ab6a6eb8f3cec9e69473c2a9f03281",
+   "demonstrated": "confirmed: ERRORED at pre-fix de05e95300"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_argname_star_selection_and_expansion",
+   "invariant": "argname expands *args to its element source names, handles empty varargs, and does not leak star expansion into subsequent arguments or subscripted arguments.",
+   "fix_commits": [
+    "e63db96accee4b661d9d0fb2c2779efa5d3d91c0",
+    "fc923dd5209b3c71dc06558980781f76950271f5"
+   ],
+   "primary_fix": "fc923dd5209b3c71dc06558980781f76950271f5",
+   "pre_fix_commit": "578a9fe6ee0a8423f5fc22c7e461b894fb69595a",
+   "demonstrated": "confirmed: FAILED at pre-fix 578a9fe6ee"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_argname_kwargs_unpacking",
+   "invariant": "argname on **kwargs returns only explicitly named keyword arguments mapped to their source names and ignores keys arriving via **mapping unpacking.",
+   "fix_commits": [
+    "e63db96accee4b661d9d0fb2c2779efa5d3d91c0",
+    "867e4aeec892915c496a31a19cfd933a6d67fc8a",
+    "059f7f748b3dd5eb6d08d7ecca92d026ba4b11d6"
+   ],
+   "primary_fix": "867e4aeec892915c496a31a19cfd933a6d67fc8a",
+   "pre_fix_commit": "a39f4c9cbe3cbaf8b4988f62bf0a8da9f4b77b1c",
+   "demonstrated": "confirmed: ERRORED at pre-fix a39f4c9cbe"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_argname_ignore_wrapper",
+   "invariant": "argname's ignore parameter skips a decorated wrapper frame when resolving the source names of variadic arguments at the target call site.",
+   "fix_commits": [
+    "867e4aeec892915c496a31a19cfd933a6d67fc8a",
+    "059f7f748b3dd5eb6d08d7ecca92d026ba4b11d6"
+   ],
+   "primary_fix": "867e4aeec892915c496a31a19cfd933a6d67fc8a",
+   "pre_fix_commit": "a39f4c9cbe3cbaf8b4988f62bf0a8da9f4b77b1c",
+   "demonstrated": "confirmed: ERRORED at pre-fix a39f4c9cbe"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_argname_dispatch_resolution",
+   "invariant": "argname resolution works with singledispatch dispatch functions and explicit func/dispatch targets, returning each argument's source text regardless of registered type implementation.",
+   "fix_commits": [
+    "a39f4c9cbe3cbaf8b4988f62bf0a8da9f4b77b1c",
+    "059f7f748b3dd5eb6d08d7ecca92d026ba4b11d6"
+   ],
+   "primary_fix": "a39f4c9cbe3cbaf8b4988f62bf0a8da9f4b77b1c",
+   "pre_fix_commit": "54075dbb1617702d63edecd92bb5417debed7890",
+   "demonstrated": "confirmed: ERRORED at pre-fix 54075dbb16"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_argname_attribute_item_operator_reconstruction",
+   "invariant": "argname reconstructs argument sources for dunder attribute/item access and binary/comparison operators using both vars_only forms.",
+   "fix_commits": [
+    "219a18dc30d438152135be557eddd4db6a14f2c2"
+   ],
+   "primary_fix": "219a18dc30d438152135be557eddd4db6a14f2c2",
+   "pre_fix_commit": "8ec7a869364a1016a482c6143752afeba3a7f8d4",
+   "demonstrated": "confirmed: FAILED at pre-fix 8ec7a86936"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_ignore_qualname_regex_function[module]",
+   "invariant": "Ignore lists accept a module, a function, a (module, qualname) pair, and a wildcard qualname pair to skip the wrapper frame uniformly and still name the caller frame assignment.",
+   "fix_commits": [
+    "de05e95300ab6a6eb8f3cec9e69473c2a9f03281"
+   ],
+   "primary_fix": "de05e95300ab6a6eb8f3cec9e69473c2a9f03281",
+   "pre_fix_commit": "a9c86fcbe97c78c1f86d77a6980ea62529029cd4",
+   "demonstrated": "NOT demonstrated: passed at pre-fix a9c86fcbe9",
+   "note": "passed at the parent of de05e953: the module and (module, qualname) ignore forms already worked in that version; the 0.6.0 release commit added the function and wildcard-qualname forms, which are demonstrated by the sibling parametrized cases."
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_ignore_qualname_regex_function[function]",
+   "invariant": "Ignore lists accept a module, a function, a (module, qualname) pair, and a wildcard qualname pair to skip the wrapper frame uniformly and still name the caller frame assignment.",
+   "fix_commits": [
+    "de05e95300ab6a6eb8f3cec9e69473c2a9f03281"
+   ],
+   "primary_fix": "de05e95300ab6a6eb8f3cec9e69473c2a9f03281",
+   "pre_fix_commit": "a9c86fcbe97c78c1f86d77a6980ea62529029cd4",
+   "demonstrated": "confirmed: FAILED at pre-fix a9c86fcbe9"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_ignore_qualname_regex_function[module-qualname]",
+   "invariant": "Ignore lists accept a module, a function, a (module, qualname) pair, and a wildcard qualname pair to skip the wrapper frame uniformly and still name the caller frame assignment.",
+   "fix_commits": [
+    "de05e95300ab6a6eb8f3cec9e69473c2a9f03281"
+   ],
+   "primary_fix": "de05e95300ab6a6eb8f3cec9e69473c2a9f03281",
+   "pre_fix_commit": "a9c86fcbe97c78c1f86d77a6980ea62529029cd4",
+   "demonstrated": "NOT demonstrated: passed at pre-fix a9c86fcbe9",
+   "note": "passed at the parent of de05e953: the module and (module, qualname) ignore forms already worked in that version; the 0.6.0 release commit added the function and wildcard-qualname forms, which are demonstrated by the sibling parametrized cases."
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_ignore_qualname_regex_function[module-wildcard-qualname]",
+   "invariant": "Ignore lists accept a module, a function, a (module, qualname) pair, and a wildcard qualname pair to skip the wrapper frame uniformly and still name the caller frame assignment.",
+   "fix_commits": [
+    "de05e95300ab6a6eb8f3cec9e69473c2a9f03281"
+   ],
+   "primary_fix": "de05e95300ab6a6eb8f3cec9e69473c2a9f03281",
+   "pre_fix_commit": "a9c86fcbe97c78c1f86d77a6980ea62529029cd4",
+   "demonstrated": "confirmed: FAILED at pre-fix a9c86fcbe9"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_ignore_pathlib_equivalence",
+   "invariant": "pathlib.Path and string forms of file or directory ignore entries are equivalent, skipping a frame from that module in both representations.",
+   "fix_commits": [
+    "c31b9b5adf9ac80bc3ffdcfde3ca678be727c4bf"
+   ],
+   "primary_fix": "c31b9b5adf9ac80bc3ffdcfde3ca678be727c4bf",
+   "pre_fix_commit": "a149ab3c336bfe0595ca04815134d395e17f2c28",
+   "demonstrated": "confirmed: ERRORED at pre-fix a149ab3c33"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_ignore_stdlib_site_packages_separation",
+   "invariant": "Default ignore rules treat standard-library module files as ignored while third-party files under site-packages inside the stdlib directory are not ignored.",
+   "fix_commits": [
+    "a149ab3c336bfe0595ca04815134d395e17f2c28"
+   ],
+   "primary_fix": "a149ab3c336bfe0595ca04815134d395e17f2c28",
+   "pre_fix_commit": "e63db96accee4b661d9d0fb2c2779efa5d3d91c0",
+   "demonstrated": "confirmed: ERRORED at pre-fix e63db96acc"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_rich_exc_message_fallback_no_source",
+   "invariant": "rich_exc_message degrades gracefully to the plain message plus newline when source lines cannot be retrieved or no frame is attached.",
+   "fix_commits": [
+    "4733a576887d10bbc2ae65728762c7b06d799214",
+    "b9bdf2237da63bb2fef7371a854197d4d19e8b00"
+   ],
+   "primary_fix": "b9bdf2237da63bb2fef7371a854197d4d19e8b00",
+   "pre_fix_commit": "017c1f24952281aada86705d4c419e4677c58a29",
+   "demonstrated": "confirmed: ERRORED at pre-fix 017c1f2495"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_exception_warning_hierarchy_rich_message",
+   "invariant": "varname exception and warning classes share their documented root hierarchy, and rich ImproperUseError messages include the offending source line and caret.",
+   "fix_commits": [
+    "4733a576887d10bbc2ae65728762c7b06d799214"
+   ],
+   "primary_fix": "4733a576887d10bbc2ae65728762c7b06d799214",
+   "pre_fix_commit": "d3182fd1deefc89c079100de986fdf5034616c5e",
+   "demonstrated": "confirmed: ERRORED at pre-fix d3182fd1de"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_improper_use_error_classification",
+   "invariant": "Improper varname usage (multi-target LHS without multi_vars and unsupported assignment target nodes) consistently raises ImproperUseError rather than node-retrieval errors.",
+   "fix_commits": [
+    "218cbf0e3fbec5c001994598ff313440a880411f"
+   ],
+   "primary_fix": "218cbf0e3fbec5c001994598ff313440a880411f",
+   "pre_fix_commit": "c31b9b5adf9ac80bc3ffdcfde3ca678be727c4bf",
+   "demonstrated": "confirmed: ERRORED at pre-fix c31b9b5adf"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_frame_index_out_of_range_errors",
+   "invariant": "Out-of-range negative or too-high frame indexes yield None when raise_exc=False and VarnameRetrievingError for varname, will, nameof and argname when raise_exc=True.",
+   "fix_commits": [
+    "fc923dd5209b3c71dc06558980781f76950271f5"
+   ],
+   "primary_fix": "fc923dd5209b3c71dc06558980781f76950271f5",
+   "pre_fix_commit": "578a9fe6ee0a8423f5fc22c7e461b894fb69595a",
+   "demonstrated": "confirmed: FAILED at pre-fix 578a9fe6ee"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_exec_code_visible_source",
+   "invariant": "exec_code makes runtime source available to varname so names resolve from compiled code, and leaves no temporary source file behind on success or failure.",
+   "fix_commits": [
+    "be560cc2947413790c9a85302254de6cf239433c",
+    "fc923dd5209b3c71dc06558980781f76950271f5"
+   ],
+   "primary_fix": "be560cc2947413790c9a85302254de6cf239433c",
+   "pre_fix_commit": "84320c6b7e06d57b170932e999531ca72116ca6d",
+   "demonstrated": "confirmed: FAILED at pre-fix 84320c6b7e"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_jsobj_vars_only_and_frame_wrapping",
+   "invariant": "jsobj builds keys from argument sources, honors vars_only to keep or drop attribute parents, preserves extra keyword keys, and supports frame= wrapping.",
+   "fix_commits": [
+    "e4a01530dd2670ee401beddf72edf59ed0c59318",
+    "5256347e224b1b9c55a9afcf109ae8b05448a5e9"
+   ],
+   "primary_fix": "5256347e224b1b9c55a9afcf109ae8b05448a5e9",
+   "pre_fix_commit": "14b5c41960d1dd3f01d1e722e601c7b852b7c30f",
+   "demonstrated": "confirmed: FAILED at pre-fix 14b5c41960"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_debug_name_value_rendering",
+   "invariant": "debug renders default name=value lines with repr, supports merged multi-variable lines with custom prefix/sep and repr=False, and prints separate lines for multiple variables.",
+   "fix_commits": [
+    "1e8f051bd564c77c61924c3cabd504d2ebcabb36",
+    "81a137328233a8a546ad4be54f3b25347b20e5a4"
+   ],
+   "primary_fix": "1e8f051bd564c77c61924c3cabd504d2ebcabb36",
+   "pre_fix_commit": "692803386a57e5f75da7570a47f2714846572214",
+   "demonstrated": "confirmed: FAILED at pre-fix 692803386a"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_register_decorator_naming_cleanup",
+   "invariant": "register decorates classes and functions to bind __varname__ to the assigned target and always cleans up a function's injected global even when it raises.",
+   "fix_commits": [
+    "e00c0716adc4f0b188218a7533ff499537f3ea26",
+    "2e720feaf1fa32746d54445935227c1bc55b4f5e",
+    "de05e95300ab6a6eb8f3cec9e69473c2a9f03281"
+   ],
+   "primary_fix": "de05e95300ab6a6eb8f3cec9e69473c2a9f03281",
+   "pre_fix_commit": "a9c86fcbe97c78c1f86d77a6980ea62529029cd4",
+   "demonstrated": "confirmed: FAILED at pre-fix a9c86fcbe9"
+  },
+  {
+   "nodeid": "tests/property/test_invariants.py::test_will_attribute_name_contexts",
+   "invariant": "will returns the attribute name immediately following a property/function call expression and also works for attribute access outside methods.",
+   "fix_commits": [
+    "c6df53e08e8de6cb4331b32aee271be2b0beb74a",
+    "1e442e258175faf6520a4945c85a493158c547a9",
+    "1319c549f75b599d78108572cdb54a1d6e054f3c"
+   ],
+   "primary_fix": "c6df53e08e8de6cb4331b32aee271be2b0beb74a",
+   "pre_fix_commit": "e406494594fcc740a747b553a5d16d9eb4233b6b",
+   "demonstrated": "confirmed: FAILED at pre-fix e406494594"
+  }
+ ],
+ "commits": [
+  {
+   "sha": "fc923dd5209b3c71dc06558980781f76950271f5",
+   "date": "2026-12-01",
+   "subject": "fix: correct slice naming, argname star handling and frame errors; 6x speedup (#122)",
+   "module": "varname/utils.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_varname_subscript_slice_and_nested_naming",
+   "reason": ""
+  },
+  {
+   "sha": "4893f1b9c7c00708b64d9a87b1335b93a777c0d0",
+   "date": "2026-04-16",
+   "subject": "style: fix type annotations",
+   "module": "varname/core.py",
+   "kind": "code",
+   "test": null,
+   "reason": "typing/lint/style only - no runtime behavior change"
+  },
+  {
+   "sha": "7e42e8a5523a259a277d7e397536f4f2705e77d6",
+   "date": "2026-04-16",
+   "subject": "fix: fix named expressions in assignment types",
+   "module": "varname/utils.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_varname_walrus_assignment",
+   "reason": ""
+  },
+  {
+   "sha": "d7b67e4549b084cdddfdff9334a209c1e4e58157",
+   "date": "2025-12-01",
+   "subject": "feat: enhanced Subscript Support for Dynamic Indexing for varname (#119)",
+   "module": "varname/utils.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_varname_subscript_dynamic_expression_naming",
+   "reason": ""
+  },
+  {
+   "sha": "546b57cf6e1819b73f112abe78822f712f18a595",
+   "date": "2025-06-20",
+   "subject": "fix: update TypeAlias import for compatibility with Python 3.9",
+   "module": "varname/utils.py",
+   "kind": "code",
+   "test": null,
+   "reason": "Python 3.9-specific TypeAlias import compatibility - no behavior change on current Python"
+  },
+  {
+   "sha": "821bb86c81f516246c8d43c672383625032a81e1",
+   "date": "2025-06-20",
+   "subject": "revert: bring nameof back (#117)",
+   "module": "varname/core.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_nameof_names_and_sources",
+   "reason": ""
+  },
+  {
+   "sha": "5c2715ad7865ca2a7683fa83b4502016ea8baf7c",
+   "date": "2024-10-11",
+   "subject": "deps: bump up executing to ^2.1 to fix issues with python3.13",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "dependency bump only (executing ^2.1, poetry lock/config) - no runtime source change"
+  },
+  {
+   "sha": "ef2179cbd02b40d1e5c0dc668186aa5234279f94",
+   "date": "2024-10-09",
+   "subject": "style: fix mypy error",
+   "module": "varname/utils.py",
+   "kind": "code",
+   "test": null,
+   "reason": "typing/mypy style fix only - no runtime behavior change"
+  },
+  {
+   "sha": "91cb4d65f8166c75b6d2ed23c2d859d87b3c0ab4",
+   "date": "2024-10-09",
+   "subject": "feat: support python 3.13 (#116)",
+   "module": "varname/utils.py",
+   "kind": "code",
+   "test": null,
+   "reason": "Python 3.13-specific AST/bytecode compatibility - no behavior change on current Python 3.12"
+  },
+  {
+   "sha": "18d59ff33ff2c29a587605653f82c0ee8001aa2f",
+   "date": "2024-09-17",
+   "subject": "switch to poetry-core (#113)",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "packaging/build backend switch only (poetry-core) - no runtime behavior change"
+  },
+  {
+   "sha": "1e07fcecef2d15c6802b76fe45bf9230a77d4832",
+   "date": "2024-07-18",
+   "subject": "feat: support frame to allow wrapping for `helpers.jsobj()` (#111)",
+   "module": "varname/__init__.py",
+   "kind": "code",
+   "test": null,
+   "reason": "version/changelog bump to 0.13.3 only - no runtime behavior change"
+  },
+  {
+   "sha": "5256347e224b1b9c55a9afcf109ae8b05448a5e9",
+   "date": "2024-07-18",
+   "subject": "feat: support frame to allow wrapping for `helpers.jsobj()` (#111)",
+   "module": "varname/helpers.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_jsobj_vars_only_and_frame_wrapping",
+   "reason": ""
+  },
+  {
+   "sha": "e4a01530dd2670ee401beddf72edf59ed0c59318",
+   "date": "2024-07-18",
+   "subject": "feat: support vars_only to keep parents of an attribute for `helpers.jsobj()` (#110)",
+   "module": "varname/helpers.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_jsobj_vars_only_and_frame_wrapping",
+   "reason": ""
+  },
+  {
+   "sha": "306992cc29b0d036c38fba3de317939a6fa73ee2",
+   "date": "2024-05-03",
+   "subject": "Create py.typed for mypy compatibility (#109)",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "typing marker (py.typed), README and contributor metadata only - no runtime behavior change"
+  },
+  {
+   "sha": "ea1ec82fa608d13cb6d44f849b9df3c6a7c90501",
+   "date": "2024-02-04",
+   "subject": "0.13.0 (#105)",
+   "module": "varname/utils.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_varname_attribute_and_basic_subscript_naming",
+   "reason": ""
+  },
+  {
+   "sha": "be560cc2947413790c9a85302254de6cf239433c",
+   "date": "2023-11-28",
+   "subject": "0.12.2 (#103)",
+   "module": "varname/helpers.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_exec_code_visible_source",
+   "reason": ""
+  },
+  {
+   "sha": "84320c6b7e06d57b170932e999531ca72116ca6d",
+   "date": "2023-11-27",
+   "subject": "0.12.1 (#101)",
+   "module": "varname/__init__.py",
+   "kind": "code",
+   "test": null,
+   "reason": "dependency bump (executing 2.0.1), version and changelog only - no runtime behavior change"
+  },
+  {
+   "sha": "fe17e67d063d045a80e0461afaab08ae6a07fc55",
+   "date": "2023-10-05",
+   "subject": "Fix linting for flake8 in python3.12",
+   "module": "varname/utils.py",
+   "kind": "code",
+   "test": null,
+   "reason": "lint/style only for flake8/Python 3.12 - no runtime behavior change"
+  },
+  {
+   "sha": "0a0f77be2315f2a286d12f31e77c101604d0c4d0",
+   "date": "2023-10-05",
+   "subject": "Fix linting for flake8 in python3.12",
+   "module": "varname/utils.py",
+   "kind": "code",
+   "test": null,
+   "reason": "lint/style only for flake8/Python 3.12 - no runtime behavior change"
+  },
+  {
+   "sha": "ae8fb8f1eb995a4627d2737ae40064cb3b943508",
+   "date": "2023-06-30",
+   "subject": "\ud83d\udd27 Fix typo in deploy job condition",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "CI workflow typo fix only - no runtime behavior change"
+  },
+  {
+   "sha": "add9cd810a753fac721fe4465721e8749b15cbfb",
+   "date": "2023-06-30",
+   "subject": "\ud83d\udea8 Fix type annotation",
+   "module": "varname/helpers.py",
+   "kind": "code",
+   "test": null,
+   "reason": "type annotation fix only - no runtime behavior change"
+  },
+  {
+   "sha": "9b28d7d91cd7a25aefb5783ba8d7e20cf447cf72",
+   "date": "2023-04-23",
+   "subject": "\u2705 Fix tests",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "tests only - no library runtime change"
+  },
+  {
+   "sha": "350c6c54c4c0013606fa7c3ccfad9d5bb2cc7efa",
+   "date": "2023-04-23",
+   "subject": "\u2728 Support starred variable for varname() (#96)",
+   "module": "varname/utils.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_varname_starred_target_names",
+   "reason": ""
+  },
+  {
+   "sha": "362a8a9ee06ae477b223752229c3cff003b30ce1",
+   "date": "2023-02-16",
+   "subject": "0.11.0 (#92)",
+   "module": "varname/core.py",
+   "kind": "code",
+   "test": null,
+   "reason": "typing overloads, version bump, dependency/CI/docs metadata and Python support drop only - no runtime behavior change"
+  },
+  {
+   "sha": "5095f2cf310573aeedd3a82894ce4ce19ed1b0c4",
+   "date": "2022-12-23",
+   "subject": "Update README for shields badges (#91)",
+   "module": "varname/core.py",
+   "kind": "code",
+   "test": null,
+   "reason": "commented-out type overloads, dependency/CI/README updates and lint only - no runtime behavior change"
+  },
+  {
+   "sha": "4cdd1dd295214119467cea728bcbdef6bbf05f26",
+   "date": "2022-09-26",
+   "subject": "Python 3.11 support (#89)",
+   "module": "varname/utils.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_bytecode_nameof_fallback",
+   "reason": ""
+  },
+  {
+   "sha": "6a9d9d95d84505d8078616c75d2ddd4439f726d9",
+   "date": "2022-09-19",
+   "subject": "0.9.1 (#87)",
+   "module": "varname/__init__.py",
+   "kind": "code",
+   "test": null,
+   "reason": "dependency bump (executing 1.0), version and changelog only - no runtime behavior change"
+  },
+  {
+   "sha": "25adb713520ea69ef108ec70ea086bf9d704696d",
+   "date": "2022-07-25",
+   "subject": "Fix CI docs building for 0.9.0 (#85)",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "CI docs build configuration only - no runtime behavior change"
+  },
+  {
+   "sha": "219a18dc30d438152135be557eddd4db6a14f2c2",
+   "date": "2022-07-25",
+   "subject": "0.9.0 (#84)",
+   "module": "varname/utils.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_argname_attribute_item_operator_reconstruction",
+   "reason": ""
+  },
+  {
+   "sha": "8ec7a869364a1016a482c6143752afeba3a7f8d4",
+   "date": "2022-03-17",
+   "subject": "0.8.3 (#74)",
+   "module": "varname/utils.py",
+   "kind": "code",
+   "test": null,
+   "reason": "typing/lint/style, dependency upgrade and version/docs updates only - no runtime behavior change"
+  },
+  {
+   "sha": "47f2852c11a04c13c05b6bdf5dd97ffdce2146d3",
+   "date": "2022-03-06",
+   "subject": "0.8.2 (#72)",
+   "module": "varname/ignore.py",
+   "kind": "code",
+   "test": null,
+   "reason": "Python-version-specific deprecation/import cleanup (distutils.sysconfig -> sysconfig) - no runtime invariant change"
+  },
+  {
+   "sha": "2ebc654af72b4e6c338c83ba58237e5c523bfa83",
+   "date": "2022-02-23",
+   "subject": "update and correct documentation of nameof (#70)",
+   "module": "varname/core.py",
+   "kind": "code",
+   "test": null,
+   "reason": "documentation/docstring only - no runtime behavior change"
+  },
+  {
+   "sha": "d5eade2698284cf27ae0659b0bab1fcdee833b78",
+   "date": "2021-10-13",
+   "subject": "Create LICENSE (#67)",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "LICENSE file only - no runtime behavior change"
+  },
+  {
+   "sha": "b9bdf2237da63bb2fef7371a854197d4d19e8b00",
+   "date": "2021-08-30",
+   "subject": "0.8.1 (#65)",
+   "module": "varname/utils.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_rich_exc_message_fallback_no_source",
+   "reason": ""
+  },
+  {
+   "sha": "b64cf23e6ff550cc325640ebf1a67f775a46c65d",
+   "date": "2021-08-24",
+   "subject": "Add requirements.txt back (GH lost used-by tracking without it) (#64)",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "requirements/packaging metadata only - no runtime behavior change"
+  },
+  {
+   "sha": "059f7f748b3dd5eb6d08d7ecca92d026ba4b11d6",
+   "date": "2021-08-13",
+   "subject": "0.8.0 (#63)",
+   "module": "varname/core.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_multiple_target_assignment_rightmost",
+   "reason": ""
+  },
+  {
+   "sha": "67ee70ff477109324beebfea21663a156160760b",
+   "date": "2021-08-10",
+   "subject": "Update versionand change log for 0.7.3 (#62)",
+   "module": "varname/__init__.py",
+   "kind": "code",
+   "test": null,
+   "reason": "version and changelog bump only - no runtime behavior change"
+  },
+  {
+   "sha": "4733a576887d10bbc2ae65728762c7b06d799214",
+   "date": "2021-08-10",
+   "subject": "0.7.3 (#61)",
+   "module": "varname/core.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_exception_warning_hierarchy_rich_message",
+   "reason": ""
+  },
+  {
+   "sha": "d3182fd1deefc89c079100de986fdf5034616c5e",
+   "date": "2021-08-10",
+   "subject": "0.7.2 (#59)",
+   "module": "varname/core.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_strict_mode_direct_assignment",
+   "reason": ""
+  },
+  {
+   "sha": "867e4aeec892915c496a31a19cfd933a6d67fc8a",
+   "date": "2021-07-07",
+   "subject": "Add `ignore` argument to `argname2()` (#55)",
+   "module": "varname/utils.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_argname_kwargs_unpacking",
+   "reason": ""
+  },
+  {
+   "sha": "a39f4c9cbe3cbaf8b4988f62bf0a8da9f4b77b1c",
+   "date": "2021-07-06",
+   "subject": "0.7.0 (#54)",
+   "module": "varname/core.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_argname_dispatch_resolution",
+   "reason": ""
+  },
+  {
+   "sha": "81a137328233a8a546ad4be54f3b25347b20e5a4",
+   "date": "2021-06-21",
+   "subject": "0.6.5 (#52)",
+   "module": "varname/helpers.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_debug_name_value_rendering",
+   "reason": ""
+  },
+  {
+   "sha": "218cbf0e3fbec5c001994598ff313440a880411f",
+   "date": "2021-04-28",
+   "subject": "0.6.4 (#50)",
+   "module": "varname/utils.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_improper_use_error_classification",
+   "reason": ""
+  },
+  {
+   "sha": "c31b9b5adf9ac80bc3ffdcfde3ca678be727c4bf",
+   "date": "2021-03-01",
+   "subject": "Allow pathlib.Path object to be used in ignore items (#48)",
+   "module": "varname/ignore.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_ignore_pathlib_equivalence",
+   "reason": ""
+  },
+  {
+   "sha": "a149ab3c336bfe0595ca04815134d395e17f2c28",
+   "date": "2021-03-01",
+   "subject": "0.6.3 (#47)",
+   "module": "varname/ignore.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_ignore_stdlib_site_packages_separation",
+   "reason": ""
+  },
+  {
+   "sha": "e63db96accee4b661d9d0fb2c2779efa5d3d91c0",
+   "date": "2021-02-02",
+   "subject": "Using argname to reimplement nameof (#44)",
+   "module": "varname/core.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_argname_star_selection_and_expansion",
+   "reason": ""
+  },
+  {
+   "sha": "bfad7f6dfc2f28241b95c3021574c2af8a498f35",
+   "date": "2021-01-29",
+   "subject": "Add todos for argname (#43)",
+   "module": "varname/core.py",
+   "kind": "code",
+   "test": null,
+   "reason": "comments/TODO notes only - no runtime behavior change"
+  },
+  {
+   "sha": "28f86246d4ad675682f35da6c844e3e9bd93aa48",
+   "date": "2021-01-28",
+   "subject": "Add argname to retrieve argument names/sources passed to a function (#42)",
+   "module": "varname/core.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_argname_positional_sources",
+   "reason": ""
+  },
+  {
+   "sha": "de05e95300ab6a6eb8f3cec9e69473c2a9f03281",
+   "date": "2021-01-25",
+   "subject": "0.6.0 (#39)",
+   "module": "varname/ignore.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_ignore_qualname_regex_function",
+   "reason": ""
+  },
+  {
+   "sha": "a9c86fcbe97c78c1f86d77a6980ea62529029cd4",
+   "date": "2021-01-21",
+   "subject": "Update README.md (#41)",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "README only - no runtime behavior change"
+  },
+  {
+   "sha": "2e720feaf1fa32746d54445935227c1bc55b4f5e",
+   "date": "2020-12-23",
+   "subject": "Pump to 0.5.6 (#38)",
+   "module": "varname.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_register_decorator_naming_cleanup",
+   "reason": ""
+  },
+  {
+   "sha": "bd6b2d5e5f394afdfc6fef36b7ce1180c43b6a09",
+   "date": "2020-12-23",
+   "subject": "Allow varname to play with type annotation context (#32)",
+   "module": "varname.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_annotated_assignment_target",
+   "reason": ""
+  },
+  {
+   "sha": "e00c0716adc4f0b188218a7533ff499537f3ea26",
+   "date": "2020-12-11",
+   "subject": "Deprecate inject and introduce register to register classes (#30)",
+   "module": "varname.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_register_decorator_naming_cleanup",
+   "reason": ""
+  },
+  {
+   "sha": "09498d86a440e6b49af3016e9d6b290110fab524",
+   "date": "2020-11-26",
+   "subject": "Allow `varname.varname` to receive multiple variables on the left-hand side (#29)",
+   "module": "varname.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_varname_multi_vars_target_shapes",
+   "reason": ""
+  },
+  {
+   "sha": "1e8f051bd564c77c61924c3cabd504d2ebcabb36",
+   "date": "2020-11-06",
+   "subject": "Add a debug function to print variable name and value together. (#27)",
+   "module": "varname.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_debug_name_value_rendering",
+   "reason": ""
+  },
+  {
+   "sha": "c2564ae42b5b000c4fca52c93a3c5d7da5663277",
+   "date": "2020-11-03",
+   "subject": "pump to 0.5.2 (#26)",
+   "module": "varname.py",
+   "kind": "code",
+   "test": null,
+   "reason": "version bump, changelog and docs workflow metadata only - no runtime behavior change"
+  },
+  {
+   "sha": "8af95584dfffc21a58ddad724f2d8f0ff98e77bc",
+   "date": "2020-11-03",
+   "subject": "Update docs workflow to run only on master. (#25)",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "CI docs workflow configuration only - no runtime behavior change"
+  },
+  {
+   "sha": "a54d3b759d2e32e955f300f724fd8e09917e19cf",
+   "date": "2020-11-02",
+   "subject": "Move source check in _bytecode_nameof to nameof. #24",
+   "module": "varname.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_bytecode_nameof_fallback",
+   "reason": ""
+  },
+  {
+   "sha": "56e2007d38c25c03a552273bbda19622bdd387cd",
+   "date": "2020-08-25",
+   "subject": "Fix linting",
+   "module": "varname.py",
+   "kind": "code",
+   "test": null,
+   "reason": "lint/style fix only (exception chaining syntax in removed helper) - no surviving runtime behavior change"
+  },
+  {
+   "sha": "a886277be83f30691ab53b55d6beddefcd9ccf1f",
+   "date": "2020-08-13",
+   "subject": "Pump to 0.3.0 (#21)",
+   "module": "varname.py",
+   "kind": "code",
+   "test": null,
+   "reason": "version bump, docs, typing annotations and internal function reordering only - no runtime behavior change"
+  },
+  {
+   "sha": "529a90b6e8bc090117ba617424abb9e1a2d0c002",
+   "date": "2020-08-11",
+   "subject": "Support attributes in varname and nameof (#14)",
+   "module": "varname.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_nameof_attribute_names",
+   "reason": ""
+  },
+  {
+   "sha": "1319c549f75b599d78108572cdb54a1d6e054f3c",
+   "date": "2020-08-11",
+   "subject": "Allow using will() outside properties/methods (#20)",
+   "module": "varname.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_will_attribute_name_contexts",
+   "reason": ""
+  },
+  {
+   "sha": "69761249476523251e1812158bb162f50e7d0a54",
+   "date": "2020-08-10",
+   "subject": "Fix dimension of icon for executing in README",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "README only - no runtime behavior change"
+  },
+  {
+   "sha": "0542d7e9bcd935a4209b285c7feab79ffe45124e",
+   "date": "2020-08-10",
+   "subject": "Close #19",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "README only - no runtime behavior change"
+  },
+  {
+   "sha": "7793f9ca4b22535a4791481cb01e471f9eba0249",
+   "date": "2020-08-10",
+   "subject": "Fix #18 and add examples for other APIs.",
+   "module": "varname.py",
+   "kind": "code",
+   "test": null,
+   "reason": "docstrings/examples only - no runtime behavior change"
+  },
+  {
+   "sha": "1e442e258175faf6520a4945c85a493158c547a9",
+   "date": "2020-08-10",
+   "subject": "Fix #17; Fix #18",
+   "module": "varname.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_will_attribute_name_contexts",
+   "reason": ""
+  },
+  {
+   "sha": "c58d3d8e4ce8658cb19c764e7b1ace880bb6c8da",
+   "date": "2020-08-10",
+   "subject": "Drop support for pytest, don't try to find node when executing fails (#15)",
+   "module": "varname.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_bytecode_nameof_fallback",
+   "reason": ""
+  },
+  {
+   "sha": "0a7370e04528c72010d011781339272d25e05324",
+   "date": "2020-08-03",
+   "subject": "Use github actions (#13)",
+   "module": "varname.py",
+   "kind": "code",
+   "test": null,
+   "reason": "CI workflow switch and lint-only variable rename - no runtime behavior change"
+  },
+  {
+   "sha": "aff7a917209120bca857efec4ce7f8b7345ae3ec",
+   "date": "2020-08-03",
+   "subject": "Alternative way of testing bytecode nameof (#10)",
+   "module": "varname.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_bytecode_nameof_fallback",
+   "reason": ""
+  },
+  {
+   "sha": "165c54aaec0c98ea14b7b74216d11819d636ee95",
+   "date": "2020-08-03",
+   "subject": "Use sys._getframe instead of inspect.stack for efficiency (#9)",
+   "module": "varname.py",
+   "kind": "code",
+   "test": null,
+   "reason": "performance-only refactor (inspect.stack -> sys._getframe) with no intended observable behavior change"
+  },
+  {
+   "sha": "41f25414a71ae69879cc12ae0586da63b8636ae3",
+   "date": "2020-07-17",
+   "subject": "Fix #5 and fit nameof in more cases",
+   "module": "varname.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_nameof_names_and_sources",
+   "reason": ""
+  },
+  {
+   "sha": "b9a04b2e203322dfce450b665211184161ed88d5",
+   "date": "2020-06-29",
+   "subject": "Fix typo in README",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "README typo fix only - no runtime behavior change"
+  },
+  {
+   "sha": "a39c5d49d09d90a23d3065a577b9936aa28d9411",
+   "date": "2020-06-26",
+   "subject": "Fix typos in README.",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "README typo fixes only - no runtime behavior change"
+  },
+  {
+   "sha": "c6df53e08e8de6cb4331b32aee271be2b0beb74a",
+   "date": "2020-06-05",
+   "subject": "Fix will from a property call",
+   "module": "varname.py",
+   "kind": "code",
+   "test": "tests/property/test_invariants.py::test_will_attribute_name_contexts",
+   "reason": ""
+  },
+  {
+   "sha": "60be9db298730fc4de8fb8facd20de88f44fbcc2",
+   "date": "2020-04-21",
+   "subject": "Add python3.8 in .travis.yml (#4)",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "Travis CI configuration only - no runtime behavior change"
+  }
+ ],
+ "new_bugs": [
+  {
+   "file": "tests/property/NEW_BUGS.md",
+   "summary": "inspect.modulesbyfile stale cache makes varname ignore=[module] fail for dynamically loaded modules (minimal reproducer in NEW_BUGS.md)",
+   "discovered_by": "tests/property/test_invariants.py::test_ignore_qualname_regex_function"
+  }
+ ]
+}
