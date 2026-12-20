@@ -17,9 +17,9 @@ Any frames in `varname`, standard libraries, and frames of any expressions like
 <lambda> are ignored by default.
 
 """
+from __future__ import annotations
 
 import sys
-import inspect
 import warnings
 from os import path
 from pathlib import Path
@@ -28,10 +28,12 @@ from abc import ABC, abstractmethod
 import os
 import sysconfig
 from functools import lru_cache
-from typing import List, Union, Optional
+from typing import TYPE_CHECKING, List, Union, Optional
 from types import FrameType, ModuleType, FunctionType
 
-from executing import Source
+if TYPE_CHECKING:  # pragma: no cover
+    # Only used in annotations; imported lazily at runtime to keep import light
+    import inspect
 
 from .utils import (
     config,
@@ -95,6 +97,8 @@ class _LazyFrameInfo:
         self._info: Optional[inspect.Traceback] = None
 
     def _get_info(self) -> inspect.Traceback:
+        import inspect
+
         if self._info is None:
             self._info = inspect.getframeinfo(self.frame, 0)
         return self._info
@@ -306,6 +310,7 @@ class IgnoreModuleQualname(IgnoreElem, attrs=["module", "qualname"]):
     """Ignore calls by qualified name in the module"""
 
     def _post_init(self) -> None:
+        from executing import Source
 
         attach_ignore_id_to_module(self.module)
         # check uniqueness of qualname
@@ -327,6 +332,8 @@ class IgnoreModuleQualname(IgnoreElem, attrs=["module", "qualname"]):
 
         if not module and not frame_matches_module_by_ignore_id(frame, self.module):
             return False
+
+        from executing import Source
 
         source = Source.for_frame(frame)
         check_qualname_by_source(source, self.module.__name__, self.qualname)
@@ -351,6 +358,8 @@ class IgnoreFilenameQualname(
         if frame_filename != self._realpath:
             return False
 
+        from executing import Source
+
         source = Source.for_frame(frame)
         check_qualname_by_source(source, self.filename, self.qualname)
 
@@ -369,6 +378,8 @@ class IgnoreOnlyQualname(IgnoreElem, attrs=["_none", "qualname"]):
             return False
 
         # module is None, check qualname only
+        from executing import Source
+
         return fnmatch(
             Source.for_frame(frame).code_qualname(frame.f_code), self.qualname
         )

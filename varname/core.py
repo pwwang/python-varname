@@ -5,8 +5,6 @@ import re
 import warnings
 from typing import Any, List, Union, Tuple, Type, Callable, Optional, overload
 
-from executing import Source
-
 from .utils import (
     bytecode_nameof,
     get_node,
@@ -470,6 +468,8 @@ def argname(
     # >>> def func(a, b):
     # >>>   a_name = argname(a)
     # >>>   b_name = argname(b)
+    from executing import Source
+
     try:
         argument_sources = get_argument_sources(
             Source.for_frame(func_frame),  # type: ignore
