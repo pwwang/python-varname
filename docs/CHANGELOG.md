@@ -1,5 +1,11 @@
 # Change Log
 
+## 1.1.1
+
+- test: document implicit invariants and add counterexample/xfail tests (#123)
+- test: add property tests for historical bug fixes (#125)
+- perf: import varname lazily (defer core/utils/executing/dis/inspect); ~80x faster bare import (#124)⏎
+
 ## 1.1.0
 
 - BREAKING CHANGE: a frame index past the end of the call stack now raises
