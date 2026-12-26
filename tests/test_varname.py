@@ -385,6 +385,28 @@ def test_ignore_module_no_file(tmp_path):
     assert f == "f"
 
 
+@pytest.mark.parametrize("by_qualname", [False, True])
+def test_ignore_modules_with_equal_code(tmp_path, monkeypatch, by_qualname):
+    source = "def wrapper(callback):\n    return callback()"
+    first = module_from_source("first_wrapper", source, tmp_path)
+    second = module_from_source("second_wrapper", source, tmp_path)
+    monkeypatch.setitem(sys.modules, first.__name__, first)
+    monkeypatch.setitem(sys.modules, second.__name__, second)
+
+    def make_callback(module):
+        ignore = (module, "wrapper") if by_qualname else module
+
+        def callback():
+            return varname(ignore=ignore)
+
+        return callback
+
+    first_name = first.wrapper(make_callback(first))
+    second_name = second.wrapper(make_callback(second))
+    assert first_name == "first_name"
+    assert second_name == "second_name"
+
+
 def test_ignore_module_qualname_no_source(tmp_path):
     module = module_from_source(
         "ignore_module_qualname_no_source",

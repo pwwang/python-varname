@@ -167,9 +167,14 @@ class UsingExecWarning(VarnameWarning):
     """When exec is used to retrieve function name for `argname()`"""
 
 
+def cached_getmodule(codeobj: CodeType) -> Optional[ModuleType]:
+    """Cached module lookup, distinguishing identical code from different files."""
+    # Code objects can compare equal even when their source paths differ.
+    return _cached_getmodule(codeobj, codeobj.co_filename)
+
+
 @lru_cache()
-def cached_getmodule(codeobj: CodeType):
-    """Cached version of inspect.getmodule"""
+def _cached_getmodule(codeobj: CodeType, _filename: str) -> Optional[ModuleType]:
     import inspect
 
     return inspect.getmodule(codeobj)
