@@ -1,5 +1,9 @@
 # Change Log
 
+## 1.1.2
+
+- fix: distinguish identical code in different files for module ignores (#126)
+
 ## 1.1.1
 
 - test: document implicit invariants and add counterexample/xfail tests (#123)
