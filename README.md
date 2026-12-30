@@ -80,6 +80,26 @@ Thanks goes to these awesome people/projects:
         <br /><sub><b>@elliotgunton</b></sub>
       </a>
     </td>
+    <td align="center" style="min-width: 75px">
+      <a href="https://github.com/Chorispora">
+        <img src="https://avatars.githubusercontent.com/u/183591687?s=400&v=4" width="50px;" alt=""/>
+        <br /><sub><b>@Chorispora</b></sub>
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" style="min-width: 75px">
+      <a href="https://github.com/ZhenyangZent">
+        <img src="https://avatars.githubusercontent.com/u/163997336?s=400&v=4" width="50px;" alt=""/>
+        <br /><sub><b>@ZhenyangZent</b></sub>
+      </a>
+    </td>
+    <td align="center" style="min-width: 75px">
+      <a href="https://github.com/milahu">
+        <img src="https://avatars.githubusercontent.com/u/12958815?s=400&v=4" width="50px;" alt=""/>
+        <br /><sub><b>@milahu</b></sub>
+      </a>
+    </td>
   </tr>
 </table>
 
