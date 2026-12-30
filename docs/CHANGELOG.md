@@ -1,8 +1,14 @@
 # Change Log
 
+## 1.1.3
+
+- fix: preserve operator grouping in subscript names (#127)
+- docs: add missing contributors
+
 ## 1.1.2
 
 - fix: distinguish identical code in different files for module ignores (#126)
+- ci: add python3.14 to matrix
 
 ## 1.1.1
 

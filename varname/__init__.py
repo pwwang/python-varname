@@ -1,6 +1,6 @@
 """Dark magics about variable names in python"""
 
-__version__ = "1.1.2"
+__version__ = "1.1.3"
 
 __all__ = [
     "varname",
