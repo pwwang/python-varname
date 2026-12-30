@@ -46,42 +46,6 @@ OP2MAGIC = {
     ast.MatMult: "__matmul__",
 }
 
-OP2SYMBOL = {
-    # BinOp
-    ast.Add: "+",
-    ast.Sub: "-",
-    ast.Mult: "*",
-    ast.Div: "/",
-    ast.FloorDiv: "//",
-    ast.Mod: "%",
-    ast.Pow: "**",
-    ast.LShift: "<<",
-    ast.RShift: ">>",
-    ast.BitOr: "|",
-    ast.BitXor: "^",
-    ast.BitAnd: "&",
-    ast.MatMult: "@",
-    # BoolOp
-    ast.And: "and",
-    ast.Or: "or",
-    # UnaryOp
-    ast.UAdd: "+",
-    ast.USub: "-",
-    ast.Invert: "~",
-    ast.Not: "not ",
-    # Compare
-    ast.Eq: "==",
-    ast.NotEq: "!=",
-    ast.Lt: "<",
-    ast.LtE: "<=",
-    ast.Gt: ">",
-    ast.GtE: ">=",
-    ast.Is: "is",
-    ast.IsNot: "is not",
-    ast.In: "in",
-    ast.NotIn: "not in",
-}
-
 CMP2MAGIC = {
     ast.Eq: "__eq__",
     ast.NotEq: "__ne__",
@@ -245,6 +209,9 @@ def lookfor_parent_assign(node: ast.AST, strict: bool = True) -> AssignType:
     return None
 
 
+_OPERATOR_EXPRESSIONS = (ast.BinOp, ast.BoolOp, ast.Compare, ast.UnaryOp)
+
+
 def node_name(
     node: ast.AST,
     subscript_slice: bool = False,
@@ -281,27 +248,17 @@ def node_name(
         if node.step is None:
             return f"{lower}:{upper}"
         return f"{lower}:{upper}:{node_name(node.step, subscript_slice)}"
-    if isinstance(node, ast.BinOp):
-        return (
-            f"{node_name(node.left, subscript_slice)} "
-            f"{OP2SYMBOL[type(node.op)]} "
-            f"{node_name(node.right, subscript_slice)}"
-        )
-    if isinstance(node, ast.BoolOp):
-        return f" {OP2SYMBOL[type(node.op)]} ".join(
-            str(node_name(value, subscript_slice)) for value in node.values
-        )
-    if isinstance(node, ast.Compare):
-        parts = [str(node_name(node.left, subscript_slice))]
-        for op, comparator in zip(node.ops, node.comparators):
-            parts.append(OP2SYMBOL[type(op)])
-            parts.append(str(node_name(comparator, subscript_slice)))
-        return " ".join(parts)
-    if isinstance(node, ast.UnaryOp):
-        return (
-            f"{OP2SYMBOL[type(node.op)]}"
-            f"{node_name(node.operand, subscript_slice)}"
-        )
+    if isinstance(node, _OPERATOR_EXPRESSIONS):
+        # Keep the supported operands while letting Python retain grouping
+        # parentheses needed by nested operators.
+        operators = [node]
+        while operators:
+            for child in ast.iter_child_nodes(operators.pop()):
+                if isinstance(child, _OPERATOR_EXPRESSIONS):
+                    operators.append(child)
+                elif isinstance(child, ast.expr):
+                    node_name(child, subscript_slice)
+        return ast.unparse(node)
 
     name = type(node).__name__
     if isinstance(node, ast.Subscript):
