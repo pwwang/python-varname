@@ -265,8 +265,16 @@ def test_subscript():
     # BinOp in subscript
     c[b + 1] = func()
     assert c.value == "c[b + 1]"
-    c[b is not c] = func()
+    c[(b + 1) * 3] = func()
+    assert c.value == "c[(b + 1) * 3]"
+    c[b - (b - 1)] = func()
+    assert c.value == "c[b - (b - 1)]"
+    c[-(b + 1)] = func()
+    assert c.value == "c[-(b + 1)]"
+    c[(b or a) and c] = func()
+    assert c.value == "c[(b or a) and c]"
     # Compare in subscript
+    c[b is not c] = func()
     assert c.value == "c[b is not c]"
     c[b == 1] = func()
     assert c.value == "c[b == 1]"
